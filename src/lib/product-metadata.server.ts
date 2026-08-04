@@ -1,0 +1,232 @@
+export type ProductMetadata = {
+  title: string | null;
+  image_url: string | null;
+  price: number | null;
+  currency: string | null;
+  store_domain: string | null;
+  success: boolean;
+};
+
+function decodeEntities(value: string) {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x27;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .trim();
+}
+
+function metaContent(html: string, key: string): string | null {
+  const patterns = [
+    new RegExp(
+      `<meta[^>]+(?:property|name|itemprop)=["']${key}["'][^>]*content=["']([^"']*)["']`,
+      "i",
+    ),
+    new RegExp(
+      `<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name|itemprop)=["']${key}["']`,
+      "i",
+    ),
+  ];
+  for (const pattern of patterns) {
+    const match = html.match(pattern);
+    if (match?.[1]) return decodeEntities(match[1]);
+  }
+  return null;
+}
+
+function parsePrice(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+  let text = String(raw).replace(/[^0-9.,]/g, "");
+  if (!text) return null;
+  const lastComma = text.lastIndexOf(",");
+  const lastDot = text.lastIndexOf(".");
+  if (lastComma > lastDot) {
+    text = text.replace(/\./g, "").replace(",", ".");
+  } else {
+    text = text.replace(/,/g, "");
+  }
+  const value = Number.parseFloat(text);
+  if (!Number.isFinite(value) || value <= 0) return null;
+  return Math.round(value * 100) / 100;
+}
+
+function normalizeCurrency(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const code = String(raw).trim().toUpperCase();
+  if (/^[A-Z]{3}$/.test(code)) return code;
+  const symbols: Record<string, string> = { "€": "EUR", $: "USD", "£": "GBP", "¥": "JPY" };
+  return symbols[code] ?? null;
+}
+
+type JsonLdNode = Record<string, unknown>;
+
+function collectJsonLdNodes(html: string): JsonLdNode[] {
+  const nodes: JsonLdNode[] = [];
+  const blocks = html.matchAll(
+    /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  );
+  for (const block of blocks) {
+    const body = block[1];
+    if (!body) continue;
+    try {
+      const parsed: unknown = JSON.parse(body.trim());
+      const queue: unknown[] = Array.isArray(parsed) ? [...parsed] : [parsed];
+      while (queue.length) {
+        const node = queue.shift();
+        if (!node || typeof node !== "object") continue;
+        const record = node as JsonLdNode;
+        nodes.push(record);
+        for (const value of Object.values(record)) {
+          if (Array.isArray(value)) queue.push(...value);
+          else if (value && typeof value === "object") queue.push(value);
+        }
+      }
+    } catch {
+      // ignore malformed JSON-LD
+    }
+  }
+  return nodes;
+}
+
+function isProductNode(node: JsonLdNode) {
+  const type = node["@type"];
+  if (typeof type === "string") return type.toLowerCase() === "product";
+  if (Array.isArray(type)) return type.some((t) => String(t).toLowerCase() === "product");
+  return false;
+}
+
+function fromJsonLd(html: string) {
+  const nodes = collectJsonLdNodes(html);
+  const product = nodes.find(isProductNode);
+  let title: string | null = null;
+  let image: string | null = null;
+  let price: number | null = null;
+  let currency: string | null = null;
+
+  if (product) {
+    if (typeof product["name"] === "string") title = decodeEntities(product["name"]);
+    const rawImage = product["image"];
+    if (typeof rawImage === "string") image = rawImage;
+    else if (Array.isArray(rawImage) && typeof rawImage[0] === "string") image = rawImage[0];
+    else if (rawImage && typeof rawImage === "object") {
+      const url = (rawImage as JsonLdNode)["url"];
+      if (typeof url === "string") image = url;
+    }
+  }
+
+  const offerNode = nodes.find(
+    (node) => node["price"] != null || node["lowPrice"] != null || node["priceCurrency"] != null,
+  );
+  if (offerNode) {
+    price =
+      parsePrice(offerNode["price"] as string) ?? parsePrice(offerNode["lowPrice"] as string);
+    currency = normalizeCurrency(offerNode["priceCurrency"] as string);
+  }
+
+  return { title, image, price, currency };
+}
+
+function absoluteUrl(candidate: string | null, base: string): string | null {
+  if (!candidate) return null;
+  try {
+    return new URL(candidate, base).toString();
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetadata> {
+  let target: URL;
+  try {
+    target = new URL(rawUrl);
+  } catch {
+    return {
+      title: null,
+      image_url: null,
+      price: null,
+      currency: null,
+      store_domain: null,
+      success: false,
+    };
+  }
+
+  const storeDomain = target.hostname.replace(/^www\./, "");
+  const empty: ProductMetadata = {
+    title: null,
+    image_url: null,
+    price: null,
+    currency: null,
+    store_domain: storeDomain,
+    success: false,
+  };
+
+  if (target.protocol !== "http:" && target.protocol !== "https:") return empty;
+
+  let html = "";
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    const response = await fetch(target.toString(), {
+      redirect: "follow",
+      signal: controller.signal,
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+        accept: "text/html,application/xhtml+xml",
+        "accept-language": "en-US,en;q=0.9",
+      },
+    });
+    clearTimeout(timeout);
+    if (!response.ok) return empty;
+    html = (await response.text()).slice(0, 900_000);
+  } catch {
+    return empty;
+  }
+
+  const jsonLd = fromJsonLd(html);
+
+  const title =
+    metaContent(html, "og:title") ??
+    metaContent(html, "twitter:title") ??
+    jsonLd.title ??
+    (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
+      ? decodeEntities(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)![1]!)
+      : null);
+
+  const image = absoluteUrl(
+    metaContent(html, "og:image") ??
+      metaContent(html, "og:image:secure_url") ??
+      metaContent(html, "twitter:image") ??
+      jsonLd.image,
+    target.toString(),
+  );
+
+  const price =
+    parsePrice(metaContent(html, "product:price:amount")) ??
+    parsePrice(metaContent(html, "og:price:amount")) ??
+    parsePrice(metaContent(html, "price")) ??
+    jsonLd.price ??
+    parsePrice(
+      html.match(/itemprop=["']price["'][^>]*content=["']([^"']+)["']/i)?.[1] ??
+        html.match(/itemprop=["']price["'][^>]*>([^<]+)</i)?.[1],
+    );
+
+  const currency =
+    normalizeCurrency(metaContent(html, "product:price:currency")) ??
+    normalizeCurrency(metaContent(html, "og:price:currency")) ??
+    normalizeCurrency(metaContent(html, "priceCurrency")) ??
+    jsonLd.currency ??
+    "EUR";
+
+  return {
+    title: title ? title.slice(0, 300) : null,
+    image_url: image,
+    price,
+    currency,
+    store_domain: storeDomain,
+    success: Boolean(price != null && (title || image)),
+  };
+}
