@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SharedTokenRouteImport } from './routes/shared.$token'
 import { Route as AuthenticatedListsIndexRouteImport } from './routes/_authenticated/lists.index'
 import { Route as AuthenticatedListsListIdRouteImport } from './routes/_authenticated/lists.$listId'
+import { Route as AuthenticatedListsListIdReviewRouteImport } from './routes/_authenticated/lists.$listId_.review'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,12 @@ const AuthenticatedListsListIdRoute =
     path: '/lists/$listId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedListsListIdReviewRoute =
+  AuthenticatedListsListIdReviewRouteImport.update({
+    id: '/lists/$listId_/review',
+    path: '/lists/$listId/review',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/shared/$token': typeof SharedTokenRoute
   '/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/lists/': typeof AuthenticatedListsIndexRoute
+  '/lists/$listId/review': typeof AuthenticatedListsListIdReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -60,6 +68,7 @@ export interface FileRoutesByTo {
   '/shared/$token': typeof SharedTokenRoute
   '/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/lists': typeof AuthenticatedListsIndexRoute
+  '/lists/$listId/review': typeof AuthenticatedListsListIdReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,12 +78,25 @@ export interface FileRoutesById {
   '/shared/$token': typeof SharedTokenRoute
   '/_authenticated/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/_authenticated/lists/': typeof AuthenticatedListsIndexRoute
+  '/_authenticated/lists/$listId_/review': typeof AuthenticatedListsListIdReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/shared/$token' | '/lists/$listId' | '/lists/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/shared/$token'
+    | '/lists/$listId'
+    | '/lists/'
+    | '/lists/$listId/review'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/shared/$token' | '/lists/$listId' | '/lists'
+  to:
+    | '/'
+    | '/auth'
+    | '/shared/$token'
+    | '/lists/$listId'
+    | '/lists'
+    | '/lists/$listId/review'
   id:
     | '__root__'
     | '/'
@@ -83,6 +105,7 @@ export interface FileRouteTypes {
     | '/shared/$token'
     | '/_authenticated/lists/$listId'
     | '/_authenticated/lists/'
+    | '/_authenticated/lists/$listId_/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -136,17 +159,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedListsListIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/lists/$listId_/review': {
+      id: '/_authenticated/lists/$listId_/review'
+      path: '/lists/$listId/review'
+      fullPath: '/lists/$listId/review'
+      preLoaderRoute: typeof AuthenticatedListsListIdReviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedListsListIdRoute: typeof AuthenticatedListsListIdRoute
   AuthenticatedListsIndexRoute: typeof AuthenticatedListsIndexRoute
+  AuthenticatedListsListIdReviewRoute: typeof AuthenticatedListsListIdReviewRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedListsListIdRoute: AuthenticatedListsListIdRoute,
   AuthenticatedListsIndexRoute: AuthenticatedListsIndexRoute,
+  AuthenticatedListsListIdReviewRoute: AuthenticatedListsListIdReviewRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

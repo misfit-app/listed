@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, Share2, Trash } from "lucide-react";
+import { ArrowLeft, Check, ClipboardList, Share2, Trash } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { ItemCard, type ItemCardData } from "@/components/item-card";
@@ -229,7 +229,16 @@ function ListDetailPage() {
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
           <h1 className="text-5xl leading-none sm:text-6xl">{listQuery.data.name}</h1>
           <div className="flex items-center gap-3">
+            <Link
+              to="/lists/$listId/review"
+              params={{ listId }}
+              className="label-caps inline-flex items-center gap-2 border border-border px-4 py-3 transition-colors hover:bg-accent"
+            >
+              <ClipboardList className="h-3.5 w-3.5" />
+              Review
+            </Link>
             <button
+
               onClick={handleShare}
               className="label-caps inline-flex items-center gap-2 border border-border px-4 py-3 transition-colors hover:bg-accent"
             >
