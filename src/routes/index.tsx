@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Paste a product link from any store. misfit pulls the image and price, keeps your running total, and gives you a shareable list.",
+          "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only.",
       },
     ],
   }),

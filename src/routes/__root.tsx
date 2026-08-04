@@ -80,19 +80,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "misfit — fashion shopping lists" },
+      { title: "misfit — fashion shopping lists you can share" },
       {
         name: "description",
         content:
-          "Save product links from any fashion store into named lists, with images, prices and a running total.",
+          "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only.",
       },
-      { property: "og:title", content: "misfit — fashion shopping lists" },
+      { property: "og:title", content: "misfit — fashion shopping lists you can share" },
       {
         property: "og:description",
-        content: "Save product links from any store into shareable shopping lists.",
+        content: "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "misfit — fashion shopping lists you can share" },
+      { name: "twitter:description", content: "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/cba5a953-b640-4804-a3ab-02a0ae337c7c/id-preview-6d396271--0bb80ad8-b52b-4b21-8fbf-db7677e7b6bd.lovable.app-1785852801196.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/cba5a953-b640-4804-a3ab-02a0ae337c7c/id-preview-6d396271--0bb80ad8-b52b-4b21-8fbf-db7677e7b6bd.lovable.app-1785852801196.png" },
     ],
     links: [
       {
