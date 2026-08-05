@@ -163,6 +163,33 @@
     "empty": "Nada nesta lista ainda.",
     "notFoundTitle": "Lista não encontrada",
     "notFoundBody": "Este link de compartilhamento não corresponde a nenhuma lista. Ela pode ter sido excluída ou o link está incompleto."
+  },
+  "feedback": {
+    "link": "Feedback",
+    "title": "Conte o que você achou",
+    "subtitle": "Erros, ideias, qualquer coisa — vem direto para nós.",
+    "typeLabel": "Tipo",
+    "types": {
+      "bug": "Erro",
+      "feature": "Sugestão de recurso",
+      "other": "Outro"
+    },
+    "messageLabel": "Mensagem",
+    "messagePlaceholder": "O que aconteceu, ou o que você gostaria de ver?",
+    "emailLabel": "E-mail (opcional)",
+    "emailPlaceholder": "para podermos responder",
+    "submit": "Enviar",
+    "sending": "Enviando…",
+    "thanks": "Obrigado — recebemos",
+    "errors": {
+      "invalid": "Escreva uma mensagem (e um e-mail válido, se preencher).",
+      "failed": "Não foi possível enviar. Tente novamente."
+    }
+  },
+  "sharedCta": {
+    "heading": "Gostou do que viu?",
+    "body": "Comece a sua própria lista — cole links de qualquer loja e veja o total num só lugar.",
+    "start": "Começar minha lista",
+    "myLists": "Ir para minhas listas"
   }
 }
-

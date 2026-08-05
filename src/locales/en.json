@@ -163,6 +163,33 @@
     "empty": "Nothing in this list yet.",
     "notFoundTitle": "List not found",
     "notFoundBody": "This share link doesn't match any list. It may have been deleted or the link is incomplete."
+  },
+  "feedback": {
+    "link": "Feedback",
+    "title": "Tell us what you think",
+    "subtitle": "Bugs, ideas, anything else — it goes straight to us.",
+    "typeLabel": "Type",
+    "types": {
+      "bug": "Bug",
+      "feature": "Feature request",
+      "other": "Other"
+    },
+    "messageLabel": "Message",
+    "messagePlaceholder": "What happened, or what would you like to see?",
+    "emailLabel": "Email (optional)",
+    "emailPlaceholder": "so we can follow up",
+    "submit": "Send",
+    "sending": "Sending…",
+    "thanks": "Thanks — got it",
+    "errors": {
+      "invalid": "Add a message (and a valid email if you fill that in).",
+      "failed": "Couldn't send that. Please try again."
+    }
+  },
+  "sharedCta": {
+    "heading": "Like what you see?",
+    "body": "Start your own list — paste links from any store and keep the total in one place.",
+    "start": "Start your own list",
+    "myLists": "Go to my lists"
   }
 }
-

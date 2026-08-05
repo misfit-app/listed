@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { FeedbackLink } from "@/components/feedback-dialog";
 import { useT } from "@/lib/i18n";
 
 export function Wordmark({ className = "" }: { className?: string }) {
@@ -43,6 +44,7 @@ export function SiteHeader({
 
         <div className="flex items-center gap-4">
           <LanguageSwitcher />
+          <FeedbackLink />
           {email ? (
             <>
               <span className="hidden text-sm text-muted-foreground sm:inline">{email}</span>
