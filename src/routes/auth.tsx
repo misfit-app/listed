@@ -8,15 +8,15 @@ import { Wordmark } from "@/components/site-header";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — misfit" },
+      { title: "Sign in — Listed" },
       {
         name: "description",
-        content: "Sign in to misfit to build and share your fashion shopping lists.",
+        content: "Sign in to Listed to build and share your fashion shopping lists.",
       },
-      { property: "og:title", content: "Sign in — misfit" },
+      { property: "og:title", content: "Sign in — Listed" },
       {
         property: "og:description",
-        content: "Sign in to misfit to build and share your fashion shopping lists.",
+        content: "Sign in to Listed to build and share your fashion shopping lists.",
       },
     ],
   }),

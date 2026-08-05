@@ -8,10 +8,10 @@ export const Route = createFileRoute("/shared/$token")({
   loader: ({ params }) => getSharedList({ data: { token: params.token } }),
   head: ({ loaderData }) => {
     const name = loaderData?.list?.name;
-    const title = name ? `${name} — a misfit list` : "List not found — misfit";
+    const title = name ? `${name} — a Listed list` : "List not found — Listed";
     const description = name
-      ? `A read-only fashion shopping list shared from misfit: ${name}.`
-      : "This misfit share link doesn't match any list.";
+      ? `A read-only fashion shopping list shared from Listed: ${name}.`
+      : "This Listed share link doesn't match any list.";
     return {
       meta: [
         { title },
@@ -37,7 +37,7 @@ function NotFoundState() {
         incomplete.
       </p>
       <Link to="/" className="label-caps mt-8 underline decoration-border underline-offset-4">
-        Go to misfit
+        Go to Listed
       </Link>
     </div>
   );

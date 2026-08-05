@@ -9,12 +9,12 @@ import { formatMoney } from "@/lib/totals";
 export const Route = createFileRoute("/_authenticated/lists/$listId_/review")({
   head: () => ({
     meta: [
-      { title: "Review list — misfit" },
+      { title: "Review list — Listed" },
       {
         name: "description",
         content: "A read-only summary of your saved pieces, ready to buy.",
       },
-      { property: "og:title", content: "Review list — misfit" },
+      { property: "og:title", content: "Review list — Listed" },
       {
         property: "og:description",
         content: "A read-only summary of your saved pieces, ready to buy.",
