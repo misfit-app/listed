@@ -392,6 +392,100 @@ function ListDetailPage() {
           </div>
         </div>
 
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {!list?.planning_enabled ? (
+            <button
+              onClick={() => updateList.mutate({ planning_enabled: true })}
+              className="label-caps border border-border px-4 py-2 transition-colors hover:bg-accent"
+            >
+              {t("planning.pill")}
+            </button>
+          ) : null}
+          {!list?.budget_enabled ? (
+            <button
+              onClick={() => {
+                const amountInput = prompt(
+                  t("budget.amountPrompt"),
+                  list?.budget != null ? String(list.budget) : "",
+                );
+                if (amountInput == null) return;
+                const parsed = Number.parseFloat(amountInput.replace(",", "."));
+                if (!Number.isFinite(parsed)) return;
+                const currencyInput =
+                  prompt(t("budget.currencyPrompt"), list?.budget_currency ?? "EUR") ?? "EUR";
+                updateList.mutate({
+                  budget_enabled: true,
+                  budget: parsed,
+                  budget_currency: (currencyInput || "EUR").toUpperCase().slice(0, 3),
+                });
+              }}
+              className="label-caps border border-border px-4 py-2 transition-colors hover:bg-accent"
+            >
+              {t("budget.pill")}
+            </button>
+          ) : null}
+        </div>
+
+        {list?.budget_enabled ? (
+          <BudgetBar
+            budget={list.budget}
+            currency={list.budget_currency}
+            items={items}
+            onSave={(budget, currency) =>
+              updateList.mutate({ budget, budget_currency: currency })
+            }
+            onDisable={() => updateList.mutate({ budget_enabled: false })}
+          />
+        ) : null}
+
+        {list?.planning_enabled ? (
+          <PlanningSection
+            entries={checklist}
+            items={items}
+            onAdd={(description) => checklistMutation.mutate({ kind: "add", description })}
+            onDelete={(id) => checklistMutation.mutate({ kind: "delete", id })}
+            onLink={(id, itemId) => checklistMutation.mutate({ kind: "link", id, itemId })}
+            onReorder={(ordered) =>
+              checklistMutation.mutate({ kind: "reorder", ids: ordered.map((row) => row.id) })
+            }
+            onDisable={() => updateList.mutate({ planning_enabled: false })}
+          />
+        ) : null}
+
+        {pendingLinkItemId ? (
+          <div className="mt-6 border border-border bg-card p-5">
+            <p className="label-caps text-muted-foreground">{t("planning.linkPrompt")}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {checklist
+                .filter((entry) => !entry.linked_item_id)
+                .map((entry) => (
+                  <button
+                    key={entry.id}
+                    onClick={() => {
+                      checklistMutation.mutate({
+                        kind: "link",
+                        id: entry.id,
+                        itemId: pendingLinkItemId,
+                      });
+                      setPendingLinkItemId(null);
+                    }}
+                    className="label-caps border border-border px-4 py-2 transition-colors hover:bg-accent"
+                  >
+                    {entry.description}
+                  </button>
+                ))}
+              <button
+                onClick={() => setPendingLinkItemId(null)}
+                className="label-caps px-3 py-2 text-muted-foreground hover:text-foreground"
+              >
+                {t("planning.skip")}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+
+
         <form
           onSubmit={(event) => {
             event.preventDefault();
