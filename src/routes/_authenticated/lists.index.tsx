@@ -68,7 +68,7 @@ function MyListsPage() {
 
   return (
     <div className="min-h-screen">
-      <SiteHeader email={user.email} />
+      <SiteHeader email={user.email} containerClassName="mx-auto max-w-5xl px-5" />
 
       <main className="mx-auto max-w-5xl px-5 pb-24 pt-12">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
