@@ -115,7 +115,40 @@
     "noPrice": "No price",
     "link": "link",
     "viewAtStore": "View at store",
-    "remove": "Remove item"
+    "remove": "Remove item",
+    "moveTo": "Move to…",
+    "noOtherLists": "No other lists yet — create one first.",
+    "moved": "Item moved"
+  },
+  "planning": {
+    "pill": "+ Planning",
+    "title": "Planning",
+    "turnOff": "Turn planning off",
+    "empty": "Nothing planned yet. Add what you're looking for, then link it to an item once you find it.",
+    "addLabel": "Add planned item",
+    "addPlaceholder": "White shirt",
+    "add": "Add",
+    "link": "+ link",
+    "unlink": "Unlink",
+    "notLinked": "Not linked yet",
+    "unlinkConfirm": "Unlink this planned entry? The saved item stays in the list.",
+    "choosePlaceholder": "Choose an item…",
+    "deleteEntry": "Delete planned entry",
+    "linkPrompt": "Link to a planned item?",
+    "skip": "Skip"
+  },
+  "budget": {
+    "pill": "+ Budget",
+    "label": "Budget",
+    "edit": "Edit",
+    "turnOff": "Turn budget off",
+    "amountLabel": "Amount",
+    "currencyLabel": "Currency",
+    "save": "Save",
+    "amountPrompt": "Budget amount",
+    "currencyPrompt": "Budget currency (3-letter code)",
+    "overBudget": "Over budget",
+    "mixedCurrencyNote": "Only items priced in {{currency}} count toward this budget — other currencies aren't converted."
   },
   "review": {
     "eyebrow": "Review",
@@ -132,3 +165,4 @@
     "notFoundBody": "This share link doesn't match any list. It may have been deleted or the link is incomplete."
   }
 }
+
