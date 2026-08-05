@@ -92,6 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Listed" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Listed — fashion shopping lists you can share" },
       { name: "twitter:description", content: "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only." },
