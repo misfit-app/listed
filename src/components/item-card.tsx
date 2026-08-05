@@ -102,10 +102,8 @@ export function ItemCard({
         </div>
       </div>
 
-      <div className="flex flex-col items-end justify-between">
-        {onRemove ? (
-          <button
       <div className="relative flex flex-col items-end justify-between">
+
         <div className="flex items-center gap-1">
           {onMove ? (
             <div className="relative">
