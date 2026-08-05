@@ -66,6 +66,7 @@ function SharedListPage() {
           </Link>
           <div className="flex items-center gap-4">
             <LanguageSwitcher />
+            <FeedbackLink />
             <span className="label-caps text-muted-foreground">{t("shared.badge")}</span>
           </div>
         </div>
@@ -104,9 +105,65 @@ function SharedListPage() {
             </div>
           )}
         </section>
+
+        <StartYourOwnList />
       </main>
 
       <TotalsBar items={items} count={items.length} />
+    </div>
+  );
+}
+
+function StartYourOwnList() {
+  const t = useT();
+  const sentinel = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+  }, []);
+
+  useEffect(() => {
+    const node = sentinel.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setVisible(true);
+      },
+      { rootMargin: "0px 0px -80px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={sentinel} className="mt-12 border-t border-border py-10">
+      <div
+        className={`transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"}`}
+        aria-hidden={!visible}
+      >
+        <p className="label-caps text-muted-foreground">{t("sharedCta.heading")}</p>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+          {t("sharedCta.body")}
+        </p>
+        {signedIn ? (
+          <Link
+            to="/lists"
+            className="label-caps mt-5 inline-block border border-border px-4 py-2 transition-colors hover:border-foreground"
+          >
+            {t("sharedCta.myLists")}
+          </Link>
+        ) : (
+          <Link
+            to="/auth"
+            search={{ mode: "signup" }}
+            className="label-caps mt-5 inline-block border border-border px-4 py-2 transition-colors hover:border-foreground"
+          >
+            {t("sharedCta.start")}
+          </Link>
+        )}
+      </div>
     </div>
   );
 }
