@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { ItemCard, type ItemCardData } from "@/components/item-card";
 import { TotalsBar } from "@/components/totals-bar";
 import { BudgetBar } from "@/components/budget-bar";
@@ -6,7 +7,9 @@ import { PlanningSection, type ChecklistEntry } from "@/components/planning-sect
 
 import { Wordmark } from "@/components/site-header";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { FeedbackLink } from "@/components/feedback-dialog";
 import { useT } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
 import { getSharedList } from "@/lib/shared-lists.functions";
 
 export const Route = createFileRoute("/shared/$token")({
