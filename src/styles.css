@@ -115,12 +115,16 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  .font-display {
     font-family: var(--font-serif-display);
     font-weight: 400;
     letter-spacing: -0.01em;
+    /* Fraunces "wide" optical size rather than the condensed default */
+    font-variation-settings: "opsz" 72;
   }
 }
+
 
 @utility label-caps {
   font-size: 0.6875rem;
