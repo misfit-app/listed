@@ -44,6 +44,7 @@ export function SiteHeader({
 
         <div className="flex items-center gap-4">
           <LanguageSwitcher />
+          <FeedbackLink />
           {email ? (
             <>
               <span className="hidden text-sm text-muted-foreground sm:inline">{email}</span>
