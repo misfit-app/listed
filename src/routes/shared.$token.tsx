@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ItemCard, type ItemCardData } from "@/components/item-card";
 import { TotalsBar } from "@/components/totals-bar";
+import { BudgetBar } from "@/components/budget-bar";
+import { PlanningSection, type ChecklistEntry } from "@/components/planning-section";
+
 import { Wordmark } from "@/components/site-header";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useT } from "@/lib/i18n";
