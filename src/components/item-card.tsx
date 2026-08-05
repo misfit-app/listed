@@ -105,16 +105,56 @@ export function ItemCard({
       <div className="flex flex-col items-end justify-between">
         {onRemove ? (
           <button
-            aria-label={t("item.remove")}
-            onClick={() => onRemove(item.id)}
-            className="p-1 text-muted-foreground transition-colors hover:text-destructive"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
-        ) : null}
-        {draggable ? (
-          <span
-            aria-hidden
+      <div className="relative flex flex-col items-end justify-between">
+        <div className="flex items-center gap-1">
+          {onMove ? (
+            <div className="relative">
+              <button
+                aria-label={t("item.moveTo")}
+                onClick={() => setMenuOpen((open) => !open)}
+                className="p-1 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+              {menuOpen ? (
+                <div className="absolute right-0 top-8 z-30 w-56 border border-border bg-card p-3 shadow-sm">
+                  <p className="label-caps text-muted-foreground">{t("item.moveTo")}</p>
+                  {otherLists && otherLists.length > 0 ? (
+                    <ul className="mt-2">
+                      {otherLists.map((list) => (
+                        <li key={list.id}>
+                          <button
+                            onClick={() => {
+                              setMenuOpen(false);
+                              onMove(item.id, list.id);
+                            }}
+                            className="w-full truncate py-2 text-left text-sm transition-colors hover:text-foreground"
+                          >
+                            {list.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {t("item.noOtherLists")}
+                    </p>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {onRemove ? (
+            <button
+              aria-label={t("item.remove")}
+              onClick={() => onRemove(item.id)}
+              className="p-1 text-muted-foreground transition-colors hover:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          ) : null}
+        </div>
+
             className="cursor-grab p-1 text-muted-foreground opacity-40 transition-opacity group-hover:opacity-100"
           >
             <GripVertical className="h-4 w-4" />
