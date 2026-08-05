@@ -328,7 +328,7 @@ function ListDetailPage() {
   if (listQuery.isLoading) {
     return (
       <div className="min-h-screen">
-        <SiteHeader email={user.email} />
+        <SiteHeader email={user.email} containerClassName="mx-auto max-w-5xl px-5" />
         <p className="mx-auto max-w-5xl px-5 py-16 label-caps text-muted-foreground">
           {t("common.loading")}
         </p>
@@ -339,7 +339,7 @@ function ListDetailPage() {
   if (!listQuery.data) {
     return (
       <div className="min-h-screen">
-        <SiteHeader email={user.email} />
+        <SiteHeader email={user.email} containerClassName="mx-auto max-w-5xl px-5" />
         <div className="mx-auto max-w-5xl px-5 py-24">
           <h1 className="text-4xl">{t("lists.notFound")}</h1>
           <Link to="/lists" className="label-caps mt-6 inline-block underline">
@@ -352,7 +352,7 @@ function ListDetailPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader email={user.email} />
+      <SiteHeader email={user.email} containerClassName="mx-auto max-w-5xl px-5" />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-10">
         <Link
