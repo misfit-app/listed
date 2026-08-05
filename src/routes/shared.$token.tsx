@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ItemCard, type ItemCardData } from "@/components/item-card";
 import { TotalsBar } from "@/components/totals-bar";
 import { Wordmark } from "@/components/site-header";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useT } from "@/lib/i18n";
 import { getSharedList } from "@/lib/shared-lists.functions";
 
 export const Route = createFileRoute("/shared/$token")({
@@ -28,16 +30,16 @@ export const Route = createFileRoute("/shared/$token")({
 });
 
 function NotFoundState() {
+  const t = useT();
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
       <Wordmark className="text-3xl" />
-      <h1 className="mt-8 text-4xl">List not found</h1>
+      <h1 className="mt-8 text-4xl">{t("shared.notFoundTitle")}</h1>
       <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-        This share link doesn't match any list. It may have been deleted or the link is
-        incomplete.
+        {t("shared.notFoundBody")}
       </p>
       <Link to="/" className="label-caps mt-8 underline decoration-border underline-offset-4">
-        Go to Listed
+        {t("common.goToApp")}
       </Link>
     </div>
   );
@@ -45,6 +47,7 @@ function NotFoundState() {
 
 function SharedListPage() {
   const { list, items } = Route.useLoaderData();
+  const t = useT();
 
   if (!list) return <NotFoundState />;
 
@@ -55,7 +58,10 @@ function SharedListPage() {
           <Link to="/" className="flex items-baseline gap-2">
             <Wordmark />
           </Link>
-          <span className="label-caps text-muted-foreground">Shared list · read only</span>
+          <div className="flex items-center gap-4">
+            <LanguageSwitcher />
+            <span className="label-caps text-muted-foreground">{t("shared.badge")}</span>
+          </div>
         </div>
       </header>
 
@@ -66,9 +72,7 @@ function SharedListPage() {
 
         <section className="mt-10">
           {items.length === 0 ? (
-            <p className="py-12 text-lg text-muted-foreground">
-              Nothing in this list yet.
-            </p>
+            <p className="py-12 text-lg text-muted-foreground">{t("shared.empty")}</p>
           ) : (
             <div className="border-t border-border">
               {items.map((item: ItemCardData) => (

@@ -1,0 +1,134 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "items": "{{count}} items",
+    "item": "{{count}} item",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "goToApp": "Go to Listed",
+    "language": "Language",
+    "tagline": "shopping lists"
+  },
+  "landing": {
+    "eyebrow": "Fashion shopping lists",
+    "hero": {
+      "titleLine1": "Everything you want,",
+      "titleLine2": "on one page.",
+      "subtitle": "Paste a product link from any store. Listed pulls in the image, the title and the price, keeps a running total, and turns the whole thing into a link you can send to anyone.",
+      "imageAlt": "Neutral linen shirt, tan leather bag and silk scarf on a cream backdrop"
+    },
+    "cta": {
+      "start": "Start a list",
+      "haveAccount": "I already have an account"
+    },
+    "features": {
+      "paste": {
+        "title": "Paste, don't retype",
+        "body": "Links from any fashion store become cards with imagery and price. If a store hides its data, fill it in by hand."
+      },
+      "totals": {
+        "title": "Totals, honestly",
+        "body": "Mixed currencies stay separate — EUR 245.00 + USD 60.00 — so nothing is quietly converted for you."
+      },
+      "share": {
+        "title": "Share read-only",
+        "body": "Every list gets a private link. Friends see the pieces and the total, and can't change a thing."
+      }
+    },
+    "footer": "Listed — save it, see it, share it"
+  },
+  "auth": {
+    "signInTitle": "Welcome back.",
+    "signUpTitle": "Start your first list.",
+    "subtitle": "Save product links from any fashion store, see prices and totals, share read-only.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "Password",
+    "submitSignIn": "Sign in",
+    "submitSignUp": "Create account",
+    "pending": "One moment…",
+    "toSignUp": "No account yet? Create one",
+    "toSignIn": "Already have an account? Sign in",
+    "checkEmailTitle": "Check your inbox",
+    "checkEmailBody": "We sent a confirmation link to {{email}}. Confirm it and you'll land straight in your lists.",
+    "errors": {
+      "email": "Enter a valid email address",
+      "password": "Password must be at least 6 characters",
+      "generic": "Something went wrong",
+      "checkDetails": "Check your details"
+    }
+  },
+  "lists": {
+    "title": "My lists",
+    "newList": "New list",
+    "nameLabel": "List name",
+    "namePlaceholder": "Spring capsule, Wedding guest, Wishlist…",
+    "create": "Create",
+    "nameRequired": "Give your list a name",
+    "emptyState": {
+      "title": "Nothing saved yet.",
+      "body": "Make a list for the season, an event, or a slow-burn wishlist. Then paste in product links from any store — Listed pulls the image and price for you.",
+      "cta": "Create your first list"
+    },
+    "backToLists": "My lists",
+    "notFound": "List not found",
+    "backToMyLists": "Back to my lists"
+  },
+  "detail": {
+    "review": "Review",
+    "share": "Share",
+    "copied": "Copied",
+    "shareCopied": "Share link copied",
+    "deleteList": "Delete list",
+    "deleteConfirm": "Delete this list and all its items?",
+    "totalLabel": "total",
+    "dragHint": "Drag cards to reorder",
+    "empty": {
+      "title": "This list is empty.",
+      "body": "Paste a link from any store above. We'll pull the image, title and price — and if a store hides them, you can type them in yourself."
+    }
+  },
+  "addItem": {
+    "label": "Paste a product link",
+    "placeholder": "https://store.com/product/…",
+    "submit": "Add",
+    "reading": "Reading…",
+    "urlRequired": "Paste a product link first",
+    "fetchFailed": "That link couldn't be read. Check the URL and try again.",
+    "manualEntry": {
+      "notice": "We couldn't read that page — add the details yourself.",
+      "heading": "Add details manually",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Silk slip dress",
+      "priceLabel": "Price",
+      "pricePlaceholder": "245.00",
+      "currencyLabel": "Currency",
+      "imageLabel": "Image URL (optional)",
+      "imagePlaceholder": "https://…",
+      "save": "Save item"
+    }
+  },
+  "item": {
+    "imageAlt": "Product image",
+    "noImage": "No image",
+    "noPrice": "No price",
+    "link": "link",
+    "viewAtStore": "View at store",
+    "remove": "Remove item"
+  },
+  "review": {
+    "eyebrow": "Review",
+    "empty": {
+      "title": "Nothing to review yet.",
+      "body": "Add a few pieces to this list first, then come back for a clean ready-to-buy summary."
+    },
+    "backToList": "Back to list"
+  },
+  "shared": {
+    "badge": "Shared list · read only",
+    "empty": "Nothing in this list yet.",
+    "notFoundTitle": "List not found",
+    "notFoundBody": "This share link doesn't match any list. It may have been deleted or the link is incomplete."
+  }
+}

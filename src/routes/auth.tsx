@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { Wordmark } from "@/components/site-header";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -23,18 +25,19 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-const credentials = z.object({
-  email: z.string().trim().email("Enter a valid email address").max(255),
-  password: z.string().min(6, "Password must be at least 6 characters").max(72),
-});
-
 function AuthPage() {
   const navigate = useNavigate();
+  const t = useT();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
+
+  const credentials = z.object({
+    email: z.string().trim().email(t("auth.errors.email")).max(255),
+    password: z.string().min(6, t("auth.errors.password")).max(72),
+  });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -46,7 +49,7 @@ function AuthPage() {
     event.preventDefault();
     const parsed = credentials.safeParse({ email, password });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "Check your details");
+      toast.error(parsed.error.issues[0]?.message ?? t("auth.errors.checkDetails"));
       return;
     }
 
@@ -73,7 +76,7 @@ function AuthPage() {
         navigate({ to: "/lists", replace: true });
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong");
+      toast.error(error instanceof Error ? error.message : t("auth.errors.generic"));
     } finally {
       setPending(false);
     }
@@ -82,32 +85,33 @@ function AuthPage() {
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-16">
-        <Link to="/" className="mb-10 inline-flex items-baseline gap-2">
-          <Wordmark className="text-3xl" />
-        </Link>
+        <div className="mb-10 flex items-center justify-between gap-4">
+          <Link to="/" className="inline-flex items-baseline gap-2">
+            <Wordmark className="text-3xl" />
+          </Link>
+          <LanguageSwitcher />
+        </div>
 
         {checkEmail ? (
           <div>
-            <h1 className="text-3xl">Check your inbox</h1>
+            <h1 className="text-3xl">{t("auth.checkEmailTitle")}</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              We sent a confirmation link to <span className="text-foreground">{email}</span>.
-              Confirm it and you'll land straight in your lists.
+              {t("auth.checkEmailBody", { email })}
             </p>
           </div>
         ) : (
           <>
             <h1 className="text-4xl leading-tight">
-              {mode === "signin" ? "Welcome back." : "Start your first list."}
+              {mode === "signin" ? t("auth.signInTitle") : t("auth.signUpTitle")}
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Save product links from any fashion store, see prices and totals, share
-              read-only.
+              {t("auth.subtitle")}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-10 space-y-6">
               <div>
                 <label htmlFor="email" className="label-caps text-muted-foreground">
-                  Email
+                  {t("auth.emailLabel")}
                 </label>
                 <input
                   id="email"
@@ -116,13 +120,13 @@ function AuthPage() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   className="mt-2 w-full border-b border-input bg-transparent py-2 text-base outline-none transition-colors focus:border-ring"
-                  placeholder="you@example.com"
+                  placeholder={t("auth.emailPlaceholder")}
                   required
                 />
               </div>
               <div>
                 <label htmlFor="password" className="label-caps text-muted-foreground">
-                  Password
+                  {t("auth.passwordLabel")}
                 </label>
                 <input
                   id="password"
@@ -141,7 +145,11 @@ function AuthPage() {
                 disabled={pending}
                 className="label-caps w-full bg-primary px-6 py-4 text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-50"
               >
-                {pending ? "One moment…" : mode === "signin" ? "Sign in" : "Create account"}
+                {pending
+                  ? t("auth.pending")
+                  : mode === "signin"
+                    ? t("auth.submitSignIn")
+                    : t("auth.submitSignUp")}
               </button>
             </form>
 
@@ -149,9 +157,7 @@ function AuthPage() {
               onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
               className="mt-8 text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
             >
-              {mode === "signin"
-                ? "No account yet? Create one"
-                : "Already have an account? Sign in"}
+              {mode === "signin" ? t("auth.toSignUp") : t("auth.toSignIn")}
             </button>
           </>
         )}
