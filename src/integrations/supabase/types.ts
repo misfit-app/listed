@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      checklist_items: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          linked_item_id: string | null
+          list_id: string
+          position: number
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          linked_item_id?: string | null
+          list_id: string
+          position?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          linked_item_id?: string | null
+          list_id?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_items_linked_item_id_fkey"
+            columns: ["linked_item_id"]
+            isOneToOne: true
+            referencedRelation: "list_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_items_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       list_items: {
         Row: {
           created_at: string
@@ -66,24 +108,36 @@ export type Database = {
       }
       lists: {
         Row: {
+          budget: number | null
+          budget_currency: string | null
+          budget_enabled: boolean
           created_at: string
           id: string
           name: string
           owner_id: string
+          planning_enabled: boolean
           share_token: string
         }
         Insert: {
+          budget?: number | null
+          budget_currency?: string | null
+          budget_enabled?: boolean
           created_at?: string
           id?: string
           name: string
           owner_id: string
+          planning_enabled?: boolean
           share_token?: string
         }
         Update: {
+          budget?: number | null
+          budget_currency?: string | null
+          budget_enabled?: boolean
           created_at?: string
           id?: string
           name?: string
           owner_id?: string
+          planning_enabled?: boolean
           share_token?: string
         }
         Relationships: []
@@ -115,12 +169,27 @@ export type Database = {
     }
     Functions: {
       generate_share_token: { Args: never; Returns: string }
-      get_shared_list: {
+      get_shared_checklist_items: {
         Args: { _share_token: string }
         Returns: {
           created_at: string
+          description: string
+          id: string
+          item_position: number
+          linked_item_id: string
+          list_id: string
+        }[]
+      }
+      get_shared_list: {
+        Args: { _share_token: string }
+        Returns: {
+          budget: number
+          budget_currency: string
+          budget_enabled: boolean
+          created_at: string
           id: string
           name: string
+          planning_enabled: boolean
           share_token: string
         }[]
       }

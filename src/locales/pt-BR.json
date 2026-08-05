@@ -115,7 +115,40 @@
     "noPrice": "Sem preço",
     "link": "link",
     "viewAtStore": "Ver na loja",
-    "remove": "Remover item"
+    "remove": "Remover item",
+    "moveTo": "Mover para…",
+    "noOtherLists": "Nenhuma outra lista ainda — crie uma primeiro.",
+    "moved": "Item movido"
+  },
+  "planning": {
+    "pill": "+ Planejamento",
+    "title": "Planejamento",
+    "turnOff": "Desativar planejamento",
+    "empty": "Nada planejado ainda. Adicione o que você procura e vincule a um item quando encontrar.",
+    "addLabel": "Adicionar item planejado",
+    "addPlaceholder": "Camisa branca",
+    "add": "Adicionar",
+    "link": "+ vincular",
+    "unlink": "Desvincular",
+    "notLinked": "Ainda não vinculado",
+    "unlinkConfirm": "Desvincular esta entrada planejada? O item salvo permanece na lista.",
+    "choosePlaceholder": "Escolha um item…",
+    "deleteEntry": "Excluir entrada planejada",
+    "linkPrompt": "Vincular a um item planejado?",
+    "skip": "Pular"
+  },
+  "budget": {
+    "pill": "+ Orçamento",
+    "label": "Orçamento",
+    "edit": "Editar",
+    "turnOff": "Desativar orçamento",
+    "amountLabel": "Valor",
+    "currencyLabel": "Moeda",
+    "save": "Salvar",
+    "amountPrompt": "Valor do orçamento",
+    "currencyPrompt": "Moeda do orçamento (código de 3 letras)",
+    "overBudget": "Acima do orçamento",
+    "mixedCurrencyNote": "Somente itens em {{currency}} contam para este orçamento — outras moedas não são convertidas."
   },
   "review": {
     "eyebrow": "Revisão",
@@ -132,3 +165,4 @@
     "notFoundBody": "Este link de compartilhamento não corresponde a nenhuma lista. Ela pode ter sido excluída ou o link está incompleto."
   }
 }
+

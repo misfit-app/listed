@@ -8,8 +8,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { ItemCard, type ItemCardData } from "@/components/item-card";
 import { TotalsBar } from "@/components/totals-bar";
+import { BudgetBar } from "@/components/budget-bar";
+import { PlanningSection } from "@/components/planning-section";
 import { useT } from "@/lib/i18n";
 import { getProductMetadata } from "@/lib/product-metadata.functions";
+
 
 export const Route = createFileRoute("/_authenticated/lists/$listId")({
   head: () => ({
@@ -46,6 +49,7 @@ function ListDetailPage() {
   const [url, setUrl] = useState("");
   const [manual, setManual] = useState<ManualDraft | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pendingLinkItemId, setPendingLinkItemId] = useState<string | null>(null);
   const dragFrom = useRef<number | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
@@ -54,11 +58,26 @@ function ListDetailPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("lists")
-        .select("id, name, share_token")
+        .select(
+          "id, name, share_token, planning_enabled, budget_enabled, budget, budget_currency",
+        )
         .eq("id", listId)
         .maybeSingle();
       if (error) throw error;
       return data;
+    },
+  });
+
+  const otherListsQuery = useQuery({
+    queryKey: ["other-lists", listId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lists")
+        .select("id, name")
+        .neq("id", listId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
     },
   });
 
@@ -76,7 +95,113 @@ function ListDetailPage() {
     },
   });
 
+  const checklistQuery = useQuery({
+    queryKey: ["checklist", listId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("checklist_items")
+        .select("id, description, linked_item_id, position")
+        .eq("list_id", listId)
+        .order("position", { ascending: true })
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const items = itemsQuery.data ?? [];
+  const checklist = checklistQuery.data ?? [];
+  const list = listQuery.data;
+
+  function invalidateList() {
+    queryClient.invalidateQueries({ queryKey: ["list", listId] });
+  }
+
+  const updateList = useMutation({
+    mutationFn: async (patch: {
+      planning_enabled?: boolean;
+      budget_enabled?: boolean;
+      budget?: number | null;
+      budget_currency?: string | null;
+    }) => {
+      const { error } = await supabase.from("lists").update(patch).eq("id", listId);
+      if (error) throw error;
+    },
+    onSuccess: invalidateList,
+    onError: (error) => toast.error(error.message),
+  });
+
+  const checklistMutation = useMutation({
+    mutationFn: async (
+      action:
+        | { kind: "add"; description: string }
+        | { kind: "delete"; id: string }
+        | { kind: "link"; id: string; itemId: string | null }
+        | { kind: "reorder"; ids: string[] },
+    ) => {
+      if (action.kind === "add") {
+        const { error } = await supabase.from("checklist_items").insert({
+          list_id: listId,
+          description: action.description.slice(0, 300),
+          position: checklist.length,
+        });
+        if (error) throw error;
+        return;
+      }
+      if (action.kind === "delete") {
+        const { error } = await supabase.from("checklist_items").delete().eq("id", action.id);
+        if (error) throw error;
+        return;
+      }
+      if (action.kind === "link") {
+        const { error } = await supabase
+          .from("checklist_items")
+          .update({ linked_item_id: action.itemId })
+          .eq("id", action.id);
+        if (error) throw error;
+        return;
+      }
+      await Promise.all(
+        action.ids.map((id, index) =>
+          supabase.from("checklist_items").update({ position: index }).eq("id", id),
+        ),
+      );
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["checklist", listId] }),
+    onError: (error) => toast.error(error.message),
+  });
+
+  const moveItem = useMutation({
+    mutationFn: async ({
+      itemId,
+      destinationListId,
+    }: {
+      itemId: string;
+      destinationListId: string;
+    }) => {
+      const { count } = await supabase
+        .from("list_items")
+        .select("id", { count: "exact", head: true })
+        .eq("list_id", destinationListId);
+      const { error: unlinkError } = await supabase
+        .from("checklist_items")
+        .update({ linked_item_id: null })
+        .eq("linked_item_id", itemId);
+      if (unlinkError) throw unlinkError;
+      const { error } = await supabase
+        .from("list_items")
+        .update({ list_id: destinationListId, position: count ?? 0 })
+        .eq("id", itemId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("item.moved"));
+      queryClient.invalidateQueries({ queryKey: ["list-items", listId] });
+      queryClient.invalidateQueries({ queryKey: ["checklist", listId] });
+      queryClient.invalidateQueries({ queryKey: ["lists"] });
+    },
+    onError: (error) => toast.error(error.message),
+  });
 
   const insertItem = useMutation({
     mutationFn: async (payload: {
@@ -88,21 +213,30 @@ function ListDetailPage() {
       currency: string | null;
       fetch_status: string;
     }) => {
-      const { error } = await supabase.from("list_items").insert({
-        list_id: listId,
-        ...payload,
-        position: items.length,
-      });
+      const { data, error } = await supabase
+        .from("list_items")
+        .insert({
+          list_id: listId,
+          ...payload,
+          position: items.length,
+        })
+        .select("id")
+        .single();
       if (error) throw error;
+      return data.id as string;
     },
-    onSuccess: () => {
+    onSuccess: (newItemId) => {
       setUrl("");
       setManual(null);
       queryClient.invalidateQueries({ queryKey: ["list-items", listId] });
       queryClient.invalidateQueries({ queryKey: ["lists"] });
+      if (list?.planning_enabled && checklist.some((entry) => !entry.linked_item_id)) {
+        setPendingLinkItemId(newItemId);
+      }
     },
     onError: (error) => toast.error(error.message),
   });
+
 
   const removeItem = useMutation({
     mutationFn: async (id: string) => {
@@ -258,6 +392,100 @@ function ListDetailPage() {
           </div>
         </div>
 
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {!list?.planning_enabled ? (
+            <button
+              onClick={() => updateList.mutate({ planning_enabled: true })}
+              className="label-caps border border-border px-4 py-2 transition-colors hover:bg-accent"
+            >
+              {t("planning.pill")}
+            </button>
+          ) : null}
+          {!list?.budget_enabled ? (
+            <button
+              onClick={() => {
+                const amountInput = prompt(
+                  t("budget.amountPrompt"),
+                  list?.budget != null ? String(list.budget) : "",
+                );
+                if (amountInput == null) return;
+                const parsed = Number.parseFloat(amountInput.replace(",", "."));
+                if (!Number.isFinite(parsed)) return;
+                const currencyInput =
+                  prompt(t("budget.currencyPrompt"), list?.budget_currency ?? "EUR") ?? "EUR";
+                updateList.mutate({
+                  budget_enabled: true,
+                  budget: parsed,
+                  budget_currency: (currencyInput || "EUR").toUpperCase().slice(0, 3),
+                });
+              }}
+              className="label-caps border border-border px-4 py-2 transition-colors hover:bg-accent"
+            >
+              {t("budget.pill")}
+            </button>
+          ) : null}
+        </div>
+
+        {list?.budget_enabled ? (
+          <BudgetBar
+            budget={list.budget}
+            currency={list.budget_currency}
+            items={items}
+            onSave={(budget, currency) =>
+              updateList.mutate({ budget, budget_currency: currency })
+            }
+            onDisable={() => updateList.mutate({ budget_enabled: false })}
+          />
+        ) : null}
+
+        {list?.planning_enabled ? (
+          <PlanningSection
+            entries={checklist}
+            items={items}
+            onAdd={(description) => checklistMutation.mutate({ kind: "add", description })}
+            onDelete={(id) => checklistMutation.mutate({ kind: "delete", id })}
+            onLink={(id, itemId) => checklistMutation.mutate({ kind: "link", id, itemId })}
+            onReorder={(ordered) =>
+              checklistMutation.mutate({ kind: "reorder", ids: ordered.map((row) => row.id) })
+            }
+            onDisable={() => updateList.mutate({ planning_enabled: false })}
+          />
+        ) : null}
+
+        {pendingLinkItemId ? (
+          <div className="mt-6 border border-border bg-card p-5">
+            <p className="label-caps text-muted-foreground">{t("planning.linkPrompt")}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {checklist
+                .filter((entry) => !entry.linked_item_id)
+                .map((entry) => (
+                  <button
+                    key={entry.id}
+                    onClick={() => {
+                      checklistMutation.mutate({
+                        kind: "link",
+                        id: entry.id,
+                        itemId: pendingLinkItemId,
+                      });
+                      setPendingLinkItemId(null);
+                    }}
+                    className="label-caps border border-border px-4 py-2 transition-colors hover:bg-accent"
+                  >
+                    {entry.description}
+                  </button>
+                ))}
+              <button
+                onClick={() => setPendingLinkItemId(null)}
+                className="label-caps px-3 py-2 text-muted-foreground hover:text-foreground"
+              >
+                {t("planning.skip")}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+
+
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -396,6 +624,17 @@ function ListDetailPage() {
                   key={item.id}
                   item={item as ItemCardData}
                   onRemove={(id) => removeItem.mutate(id)}
+                  plannedLabel={
+                    list?.planning_enabled
+                      ? (checklist.find((entry) => entry.linked_item_id === item.id)
+                          ?.description ?? null)
+                      : null
+                  }
+                  otherLists={otherListsQuery.data ?? []}
+                  onMove={(itemId, destinationListId) =>
+                    moveItem.mutate({ itemId, destinationListId })
+                  }
+
                   draggable
                   dragging={dragIndex === index}
                   onDragStart={() => {
