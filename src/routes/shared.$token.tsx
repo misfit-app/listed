@@ -46,7 +46,7 @@ function NotFoundState() {
 }
 
 function SharedListPage() {
-  const { list, items } = Route.useLoaderData();
+  const { list, items, checklist } = Route.useLoaderData();
   const t = useT();
 
   if (!list) return <NotFoundState />;
@@ -70,13 +70,30 @@ function SharedListPage() {
           {list.name}
         </h1>
 
+        {list.budget_enabled ? (
+          <BudgetBar budget={list.budget} currency={list.budget_currency} items={items} />
+        ) : null}
+
+        {list.planning_enabled ? (
+          <PlanningSection entries={checklist} items={items} readOnly />
+        ) : null}
+
         <section className="mt-10">
           {items.length === 0 ? (
             <p className="py-12 text-lg text-muted-foreground">{t("shared.empty")}</p>
           ) : (
             <div className="border-t border-border">
               {items.map((item: ItemCardData) => (
-                <ItemCard key={item.id} item={item as ItemCardData} />
+                <ItemCard
+                  key={item.id}
+                  item={item as ItemCardData}
+                  plannedLabel={
+                    list.planning_enabled
+                      ? (checklist.find((entry) => entry.linked_item_id === item.id)
+                          ?.description ?? null)
+                      : null
+                  }
+                />
               ))}
             </div>
           )}
@@ -87,3 +104,4 @@ function SharedListPage() {
     </div>
   );
 }
+
