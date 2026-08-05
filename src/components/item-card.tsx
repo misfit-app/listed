@@ -153,11 +153,15 @@ export function ItemCard({
           ) : null}
         </div>
 
+        {draggable ? (
+          <span
+            aria-hidden
             className="cursor-grab p-1 text-muted-foreground opacity-40 transition-opacity group-hover:opacity-100"
           >
             <GripVertical className="h-4 w-4" />
           </span>
         ) : null}
+
       </div>
     </article>
   );
