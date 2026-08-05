@@ -5,7 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`font-display text-2xl tracking-tight lowercase ${className}`}>
+    <span className={`font-display text-2xl tracking-tight ${className}`}>
       Listed
     </span>
   );
