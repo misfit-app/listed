@@ -92,7 +92,7 @@ function SharedListPage() {
                   item={item as ItemCardData}
                   plannedLabel={
                     list.planning_enabled
-                      ? (checklist.find((entry) => entry.linked_item_id === item.id)
+                      ? (checklist.find((entry: ChecklistEntry) => entry.linked_item_id === item.id)
                           ?.description ?? null)
                       : null
                   }
