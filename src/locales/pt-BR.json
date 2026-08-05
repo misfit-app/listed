@@ -1,0 +1,134 @@
+{
+  "common": {
+    "loading": "Carregando…",
+    "cancel": "Cancelar",
+    "items": "{{count}} itens",
+    "item": "{{count}} item",
+    "signIn": "Entrar",
+    "signOut": "Sair",
+    "goToApp": "Ir para o Listed",
+    "language": "Idioma",
+    "tagline": "listas de compras"
+  },
+  "landing": {
+    "eyebrow": "Listas de compras de moda",
+    "hero": {
+      "titleLine1": "Tudo o que você quer,",
+      "titleLine2": "em uma página.",
+      "subtitle": "Cole o link de um produto de qualquer loja. O Listed traz a imagem, o título e o preço, mantém um total atualizado e transforma tudo em um link que você pode enviar para qualquer pessoa.",
+      "imageAlt": "Camisa de linho neutra, bolsa de couro caramelo e lenço de seda sobre um fundo creme"
+    },
+    "cta": {
+      "start": "Começar uma lista",
+      "haveAccount": "Já tenho uma conta"
+    },
+    "features": {
+      "paste": {
+        "title": "Cole, sem digitar de novo",
+        "body": "Links de qualquer loja de moda se tornam cartões com imagem e preço. Se a loja esconder os dados, você preenche à mão."
+      },
+      "totals": {
+        "title": "Totais, com honestidade",
+        "body": "Moedas diferentes ficam separadas — EUR 245,00 + USD 60,00 — então nada é convertido sem você saber."
+      },
+      "share": {
+        "title": "Compartilhe só para leitura",
+        "body": "Cada lista ganha um link privado. Seus amigos veem as peças e o total, e não podem mudar nada."
+      }
+    },
+    "footer": "Listed — salve, veja, compartilhe"
+  },
+  "auth": {
+    "signInTitle": "Bem-vindo de volta.",
+    "signUpTitle": "Comece sua primeira lista.",
+    "subtitle": "Salve links de produtos de qualquer loja de moda, veja preços e totais, compartilhe só para leitura.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "voce@exemplo.com",
+    "passwordLabel": "Senha",
+    "submitSignIn": "Entrar",
+    "submitSignUp": "Criar conta",
+    "pending": "Um momento…",
+    "toSignUp": "Ainda não tem conta? Crie uma",
+    "toSignIn": "Já tem uma conta? Entre",
+    "checkEmailTitle": "Confira seu e-mail",
+    "checkEmailBody": "Enviamos um link de confirmação para {{email}}. Confirme e você cairá direto nas suas listas.",
+    "errors": {
+      "email": "Digite um endereço de e-mail válido",
+      "password": "A senha precisa ter ao menos 6 caracteres",
+      "generic": "Algo deu errado",
+      "checkDetails": "Confira seus dados"
+    }
+  },
+  "lists": {
+    "title": "Minhas listas",
+    "newList": "Nova lista",
+    "nameLabel": "Nome da lista",
+    "namePlaceholder": "Cápsula de verão, Casamento, Lista de desejos…",
+    "create": "Criar",
+    "nameRequired": "Dê um nome à sua lista",
+    "emptyState": {
+      "title": "Nada salvo ainda.",
+      "body": "Crie uma lista para a estação, um evento ou uma lista de desejos sem pressa. Depois cole links de produtos de qualquer loja — o Listed busca a imagem e o preço para você.",
+      "cta": "Crie sua primeira lista"
+    },
+    "backToLists": "Minhas listas",
+    "notFound": "Lista não encontrada",
+    "backToMyLists": "Voltar para minhas listas"
+  },
+  "detail": {
+    "review": "Revisar",
+    "share": "Compartilhar",
+    "copied": "Copiado",
+    "shareCopied": "Link de compartilhamento copiado",
+    "deleteList": "Excluir lista",
+    "deleteConfirm": "Excluir esta lista e todos os seus itens?",
+    "totalLabel": "total",
+    "dragHint": "Arraste os cartões para reordenar",
+    "empty": {
+      "title": "Esta lista está vazia.",
+      "body": "Cole um link de qualquer loja acima. Buscamos a imagem, o título e o preço — e se a loja esconder isso, você mesmo pode digitar."
+    }
+  },
+  "addItem": {
+    "label": "Cole o link de um produto",
+    "placeholder": "https://loja.com/produto/…",
+    "submit": "Adicionar",
+    "reading": "Lendo…",
+    "urlRequired": "Cole primeiro o link de um produto",
+    "fetchFailed": "Não foi possível ler esse link. Confira a URL e tente de novo.",
+    "manualEntry": {
+      "notice": "Não conseguimos ler essa página — adicione os detalhes você mesmo.",
+      "heading": "Adicionar detalhes manualmente",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Vestido de seda",
+      "priceLabel": "Preço",
+      "pricePlaceholder": "245,00",
+      "currencyLabel": "Moeda",
+      "imageLabel": "URL da imagem (opcional)",
+      "imagePlaceholder": "https://…",
+      "save": "Salvar item"
+    }
+  },
+  "item": {
+    "imageAlt": "Imagem do produto",
+    "noImage": "Sem imagem",
+    "noPrice": "Sem preço",
+    "link": "link",
+    "viewAtStore": "Ver na loja",
+    "remove": "Remover item"
+  },
+  "review": {
+    "eyebrow": "Revisão",
+    "empty": {
+      "title": "Nada para revisar ainda.",
+      "body": "Adicione algumas peças a esta lista primeiro e volte para um resumo pronto para comprar."
+    },
+    "backToList": "Voltar para a lista"
+  },
+  "shared": {
+    "badge": "Lista compartilhada · somente leitura",
+    "empty": "Nada nesta lista ainda.",
+    "notFoundTitle": "Lista não encontrada",
+    "notFoundBody": "Este link de compartilhamento não corresponde a nenhuma lista. Ela pode ter sido excluída ou o link está incompleto."
+  }
+}

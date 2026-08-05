@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/lists/")({
   head: () => ({
@@ -28,6 +29,7 @@ function MyListsPage() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const t = useT();
   const [name, setName] = useState("");
   const [creating, setCreating] = useState(false);
 
@@ -70,13 +72,13 @@ function MyListsPage() {
 
       <main className="mx-auto max-w-5xl px-5 pb-24 pt-12">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-          <h1 className="text-5xl leading-none sm:text-6xl">My lists</h1>
+          <h1 className="text-5xl leading-none sm:text-6xl">{t("lists.title")}</h1>
           {!creating ? (
             <button
               onClick={() => setCreating(true)}
               className="label-caps inline-flex items-center gap-2 bg-primary px-5 py-3 text-primary-foreground transition-opacity hover:opacity-85"
             >
-              <Plus className="h-3.5 w-3.5" /> New list
+              <Plus className="h-3.5 w-3.5" /> {t("lists.newList")}
             </button>
           ) : null}
         </div>
@@ -87,24 +89,23 @@ function MyListsPage() {
               event.preventDefault();
               const trimmed = name.trim();
               if (!trimmed) {
-                toast.error("Give your list a name");
+                toast.error(t("lists.nameRequired"));
                 return;
               }
               createList.mutate(trimmed.slice(0, 120));
             }}
-
             className="mt-8 flex flex-wrap items-end gap-4 border border-border bg-card p-5"
           >
             <div className="min-w-56 flex-1">
               <label htmlFor="list-name" className="label-caps text-muted-foreground">
-                List name
+                {t("lists.nameLabel")}
               </label>
               <input
                 id="list-name"
                 autoFocus
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="Spring capsule, Wedding guest, Wishlist…"
+                placeholder={t("lists.namePlaceholder")}
                 className="mt-2 w-full border-b border-input bg-transparent py-2 text-lg outline-none focus:border-ring"
               />
             </div>
@@ -114,7 +115,7 @@ function MyListsPage() {
                 disabled={createList.isPending}
                 className="label-caps bg-primary px-5 py-3 text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-50"
               >
-                Create
+                {t("lists.create")}
               </button>
               <button
                 type="button"
@@ -124,26 +125,25 @@ function MyListsPage() {
                 }}
                 className="label-caps px-3 py-3 text-muted-foreground hover:text-foreground"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
             </div>
           </form>
         ) : null}
 
         {listsQuery.isLoading ? (
-          <p className="mt-16 label-caps text-muted-foreground">Loading…</p>
+          <p className="mt-16 label-caps text-muted-foreground">{t("common.loading")}</p>
         ) : lists.length === 0 ? (
           <div className="mt-20 max-w-md">
-            <h2 className="text-3xl leading-snug">Nothing saved yet.</h2>
+            <h2 className="text-3xl leading-snug">{t("lists.emptyState.title")}</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Make a list for the season, an event, or a slow-burn wishlist. Then paste in
-              product links from any store — Listed pulls the image and price for you.
+              {t("lists.emptyState.body")}
             </p>
             <button
               onClick={() => setCreating(true)}
               className="label-caps mt-8 inline-flex items-center gap-2 border border-border px-5 py-3 transition-colors hover:bg-accent"
             >
-              <Plus className="h-3.5 w-3.5" /> Create your first list
+              <Plus className="h-3.5 w-3.5" /> {t("lists.emptyState.cta")}
             </button>
           </div>
         ) : (
@@ -160,7 +160,7 @@ function MyListsPage() {
                   >
                     <span className="font-display text-2xl sm:text-3xl">{list.name}</span>
                     <span className="label-caps shrink-0 text-muted-foreground">
-                      {count} {count === 1 ? "item" : "items"}
+                      {t(count === 1 ? "common.item" : "common.items", { count })}
                     </span>
                   </Link>
                 </li>

@@ -1,5 +1,6 @@
 import { ExternalLink, GripVertical, Trash2 } from "lucide-react";
 import { formatMoney } from "@/lib/totals";
+import { useI18n } from "@/lib/i18n";
 
 export type ItemCardData = {
   id: string;
@@ -30,6 +31,8 @@ export function ItemCard({
   onDragEnter,
   onDragEnd,
 }: Props) {
+  const { t, intlLocale } = useI18n();
+
   return (
     <article
       draggable={draggable}
@@ -45,20 +48,22 @@ export function ItemCard({
         {item.image_url ? (
           <img
             src={item.image_url}
-            alt={item.title ?? "Product image"}
+            alt={item.title ?? t("item.imageAlt")}
             loading="lazy"
             className="h-full w-full object-cover"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center label-caps text-muted-foreground">
-            No image
+            {t("item.noImage")}
           </div>
         )}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
         <div className="min-w-0">
-          <p className="label-caps text-muted-foreground">{item.store_domain ?? "link"}</p>
+          <p className="label-caps text-muted-foreground">
+            {item.store_domain ?? t("item.link")}
+          </p>
           <h3 className="mt-1 line-clamp-2 text-lg leading-snug sm:text-xl">
             {item.title ?? item.url}
           </h3>
@@ -66,8 +71,12 @@ export function ItemCard({
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="text-base tabular-nums">
             {item.price != null
-              ? formatMoney(Number(item.price), (item.currency || "EUR").toUpperCase())
-              : "No price"}
+              ? formatMoney(
+                  Number(item.price),
+                  (item.currency || "EUR").toUpperCase(),
+                  intlLocale,
+                )
+              : t("item.noPrice")}
           </span>
           <a
             href={item.url}
@@ -75,7 +84,7 @@ export function ItemCard({
             rel="noopener noreferrer"
             className="label-caps inline-flex items-center gap-1 text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
           >
-            View at store <ExternalLink className="h-3 w-3" />
+            {t("item.viewAtStore")} <ExternalLink className="h-3 w-3" />
           </a>
         </div>
       </div>
@@ -83,7 +92,7 @@ export function ItemCard({
       <div className="flex flex-col items-end justify-between">
         {onRemove ? (
           <button
-            aria-label="Remove item"
+            aria-label={t("item.remove")}
             onClick={() => onRemove(item.id)}
             className="p-1 text-muted-foreground transition-colors hover:text-destructive"
           >
