@@ -5,9 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * misfit design system — editorial fashion.
+ * Listed design system — editorial fashion.
  * Cream paper, ink black, a single muted clay accent.
- * Display: Instrument Serif. Text: DM Sans. Mono-ish labels: DM Sans uppercase tracking.
+ * Display: Fraunces. Text: DM Sans. Mono-ish labels: DM Sans uppercase tracking.
  */
 
 @theme inline {
@@ -47,7 +47,7 @@
 
 :root {
   --radius: 0.25rem;
-  --font-serif-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-serif-display: "Fraunces", ui-serif, Georgia, serif;
   --font-body:
     "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -115,12 +115,16 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  .font-display {
     font-family: var(--font-serif-display);
     font-weight: 400;
     letter-spacing: -0.01em;
+    /* Fraunces "wide" optical size rather than the condensed default */
+    font-variation-settings: "opsz" 72;
   }
 }
+
 
 @utility label-caps {
   font-size: 0.6875rem;

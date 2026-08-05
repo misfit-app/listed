@@ -13,9 +13,9 @@ import { getProductMetadata } from "@/lib/product-metadata.functions";
 export const Route = createFileRoute("/_authenticated/lists/$listId")({
   head: () => ({
     meta: [
-      { title: "List — misfit" },
+      { title: "List — Listed" },
       { name: "description", content: "Your saved pieces, prices and running total." },
-      { property: "og:title", content: "List — misfit" },
+      { property: "og:title", content: "List — Listed" },
       {
         property: "og:description",
         content: "Your saved pieces, prices and running total.",

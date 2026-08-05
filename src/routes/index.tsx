@@ -7,13 +7,13 @@ import heroImage from "@/assets/hero.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "misfit — fashion shopping lists you can share" },
+      { title: "Listed — fashion shopping lists you can share" },
       {
         name: "description",
         content:
           "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only.",
       },
-      { property: "og:title", content: "misfit — fashion shopping lists you can share" },
+      { property: "og:title", content: "Listed — fashion shopping lists you can share" },
       {
         property: "og:description",
         content:
@@ -47,7 +47,7 @@ function Landing() {
               on one page.
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
-              Paste a product link from any store. misfit pulls in the image, the title and
+              Paste a product link from any store. Listed pulls in the image, the title and
               the price, keeps a running total, and turns the whole thing into a link you can
               send to anyone.
             </p>
@@ -107,7 +107,7 @@ function Landing() {
 
       <footer className="border-t border-border">
         <div className="mx-auto max-w-6xl px-5 py-8">
-          <p className="label-caps text-muted-foreground">misfit — save it, see it, share it</p>
+          <p className="label-caps text-muted-foreground">Listed — save it, see it, share it</p>
         </div>
       </footer>
     </div>

@@ -9,12 +9,12 @@ import { SiteHeader } from "@/components/site-header";
 export const Route = createFileRoute("/_authenticated/lists/")({
   head: () => ({
     meta: [
-      { title: "My lists — misfit" },
+      { title: "My lists — Listed" },
       {
         name: "description",
         content: "All your saved fashion shopping lists in one place.",
       },
-      { property: "og:title", content: "My lists — misfit" },
+      { property: "og:title", content: "My lists — Listed" },
       {
         property: "og:description",
         content: "All your saved fashion shopping lists in one place.",
@@ -137,7 +137,7 @@ function MyListsPage() {
             <h2 className="text-3xl leading-snug">Nothing saved yet.</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               Make a list for the season, an event, or a slow-burn wishlist. Then paste in
-              product links from any store — misfit pulls the image and price for you.
+              product links from any store — Listed pulls the image and price for you.
             </p>
             <button
               onClick={() => setCreating(true)}

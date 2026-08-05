@@ -80,20 +80,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "misfit — fashion shopping lists you can share" },
+      { title: "Listed — fashion shopping lists you can share" },
       {
         name: "description",
         content:
           "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only.",
       },
-      { property: "og:title", content: "misfit — fashion shopping lists you can share" },
+      { property: "og:title", content: "Listed — fashion shopping lists you can share" },
       {
         property: "og:description",
         content: "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Listed" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "misfit — fashion shopping lists you can share" },
+      { name: "twitter:title", content: "Listed — fashion shopping lists you can share" },
       { name: "twitter:description", content: "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/cba5a953-b640-4804-a3ab-02a0ae337c7c/id-preview-6d396271--0bb80ad8-b52b-4b21-8fbf-db7677e7b6bd.lovable.app-1785852801196.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/cba5a953-b640-4804-a3ab-02a0ae337c7c/id-preview-6d396271--0bb80ad8-b52b-4b21-8fbf-db7677e7b6bd.lovable.app-1785852801196.png" },
@@ -107,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@72,500;72,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
