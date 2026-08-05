@@ -624,6 +624,17 @@ function ListDetailPage() {
                   key={item.id}
                   item={item as ItemCardData}
                   onRemove={(id) => removeItem.mutate(id)}
+                  plannedLabel={
+                    list?.planning_enabled
+                      ? (checklist.find((entry) => entry.linked_item_id === item.id)
+                          ?.description ?? null)
+                      : null
+                  }
+                  otherLists={otherListsQuery.data ?? []}
+                  onMove={(itemId, destinationListId) =>
+                    moveItem.mutate({ itemId, destinationListId })
+                  }
+
                   draggable
                   dragging={dragIndex === index}
                   onDragStart={() => {
