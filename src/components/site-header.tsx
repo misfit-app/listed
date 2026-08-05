@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { FeedbackLink } from "@/components/feedback-dialog";
 import { useT } from "@/lib/i18n";
 
 export function Wordmark({ className = "" }: { className?: string }) {
