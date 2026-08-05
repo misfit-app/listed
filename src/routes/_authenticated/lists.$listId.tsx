@@ -49,6 +49,7 @@ function ListDetailPage() {
   const [url, setUrl] = useState("");
   const [manual, setManual] = useState<ManualDraft | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pendingLinkItemId, setPendingLinkItemId] = useState<string | null>(null);
   const dragFrom = useRef<number | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
@@ -57,11 +58,26 @@ function ListDetailPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("lists")
-        .select("id, name, share_token")
+        .select(
+          "id, name, share_token, planning_enabled, budget_enabled, budget, budget_currency",
+        )
         .eq("id", listId)
         .maybeSingle();
       if (error) throw error;
       return data;
+    },
+  });
+
+  const otherListsQuery = useQuery({
+    queryKey: ["other-lists", listId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lists")
+        .select("id, name")
+        .neq("id", listId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
     },
   });
 
@@ -79,7 +95,113 @@ function ListDetailPage() {
     },
   });
 
+  const checklistQuery = useQuery({
+    queryKey: ["checklist", listId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("checklist_items")
+        .select("id, description, linked_item_id, position")
+        .eq("list_id", listId)
+        .order("position", { ascending: true })
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const items = itemsQuery.data ?? [];
+  const checklist = checklistQuery.data ?? [];
+  const list = listQuery.data;
+
+  function invalidateList() {
+    queryClient.invalidateQueries({ queryKey: ["list", listId] });
+  }
+
+  const updateList = useMutation({
+    mutationFn: async (patch: {
+      planning_enabled?: boolean;
+      budget_enabled?: boolean;
+      budget?: number | null;
+      budget_currency?: string | null;
+    }) => {
+      const { error } = await supabase.from("lists").update(patch).eq("id", listId);
+      if (error) throw error;
+    },
+    onSuccess: invalidateList,
+    onError: (error) => toast.error(error.message),
+  });
+
+  const checklistMutation = useMutation({
+    mutationFn: async (
+      action:
+        | { kind: "add"; description: string }
+        | { kind: "delete"; id: string }
+        | { kind: "link"; id: string; itemId: string | null }
+        | { kind: "reorder"; ids: string[] },
+    ) => {
+      if (action.kind === "add") {
+        const { error } = await supabase.from("checklist_items").insert({
+          list_id: listId,
+          description: action.description.slice(0, 300),
+          position: checklist.length,
+        });
+        if (error) throw error;
+        return;
+      }
+      if (action.kind === "delete") {
+        const { error } = await supabase.from("checklist_items").delete().eq("id", action.id);
+        if (error) throw error;
+        return;
+      }
+      if (action.kind === "link") {
+        const { error } = await supabase
+          .from("checklist_items")
+          .update({ linked_item_id: action.itemId })
+          .eq("id", action.id);
+        if (error) throw error;
+        return;
+      }
+      await Promise.all(
+        action.ids.map((id, index) =>
+          supabase.from("checklist_items").update({ position: index }).eq("id", id),
+        ),
+      );
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["checklist", listId] }),
+    onError: (error) => toast.error(error.message),
+  });
+
+  const moveItem = useMutation({
+    mutationFn: async ({
+      itemId,
+      destinationListId,
+    }: {
+      itemId: string;
+      destinationListId: string;
+    }) => {
+      const { count } = await supabase
+        .from("list_items")
+        .select("id", { count: "exact", head: true })
+        .eq("list_id", destinationListId);
+      const { error: unlinkError } = await supabase
+        .from("checklist_items")
+        .update({ linked_item_id: null })
+        .eq("linked_item_id", itemId);
+      if (unlinkError) throw unlinkError;
+      const { error } = await supabase
+        .from("list_items")
+        .update({ list_id: destinationListId, position: count ?? 0 })
+        .eq("id", itemId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("item.moved"));
+      queryClient.invalidateQueries({ queryKey: ["list-items", listId] });
+      queryClient.invalidateQueries({ queryKey: ["checklist", listId] });
+      queryClient.invalidateQueries({ queryKey: ["lists"] });
+    },
+    onError: (error) => toast.error(error.message),
+  });
 
   const insertItem = useMutation({
     mutationFn: async (payload: {
@@ -91,21 +213,30 @@ function ListDetailPage() {
       currency: string | null;
       fetch_status: string;
     }) => {
-      const { error } = await supabase.from("list_items").insert({
-        list_id: listId,
-        ...payload,
-        position: items.length,
-      });
+      const { data, error } = await supabase
+        .from("list_items")
+        .insert({
+          list_id: listId,
+          ...payload,
+          position: items.length,
+        })
+        .select("id")
+        .single();
       if (error) throw error;
+      return data.id as string;
     },
-    onSuccess: () => {
+    onSuccess: (newItemId) => {
       setUrl("");
       setManual(null);
       queryClient.invalidateQueries({ queryKey: ["list-items", listId] });
       queryClient.invalidateQueries({ queryKey: ["lists"] });
+      if (list?.planning_enabled && checklist.some((entry) => !entry.linked_item_id)) {
+        setPendingLinkItemId(newItemId);
+      }
     },
     onError: (error) => toast.error(error.message),
   });
+
 
   const removeItem = useMutation({
     mutationFn: async (id: string) => {
