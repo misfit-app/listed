@@ -8,8 +8,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
 import { ItemCard, type ItemCardData } from "@/components/item-card";
 import { TotalsBar } from "@/components/totals-bar";
+import { BudgetBar } from "@/components/budget-bar";
+import { PlanningSection } from "@/components/planning-section";
 import { useT } from "@/lib/i18n";
 import { getProductMetadata } from "@/lib/product-metadata.functions";
+
 
 export const Route = createFileRoute("/_authenticated/lists/$listId")({
   head: () => ({
