@@ -1,4 +1,5 @@
-import { ExternalLink, GripVertical, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ExternalLink, GripVertical, MoreVertical, Trash2 } from "lucide-react";
 import { formatMoney } from "@/lib/totals";
 import { useI18n } from "@/lib/i18n";
 
@@ -20,6 +21,9 @@ type Props = {
   onDragStart?: () => void;
   onDragEnter?: () => void;
   onDragEnd?: () => void;
+  plannedLabel?: string | null;
+  otherLists?: { id: string; name: string }[];
+  onMove?: (itemId: string, destinationListId: string) => void;
 };
 
 export function ItemCard({
@@ -30,8 +34,13 @@ export function ItemCard({
   onDragStart,
   onDragEnter,
   onDragEnd,
+  plannedLabel,
+  otherLists,
+  onMove,
 }: Props) {
   const { t, intlLocale } = useI18n();
+  const [menuOpen, setMenuOpen] = useState(false);
+
 
   return (
     <article
