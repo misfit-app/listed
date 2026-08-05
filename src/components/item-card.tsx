@@ -76,7 +76,11 @@ export function ItemCard({
           <h3 className="mt-1 line-clamp-2 text-lg leading-snug sm:text-xl">
             {item.title ?? item.url}
           </h3>
+          {plannedLabel ? (
+            <p className="mt-1 label-caps text-muted-foreground">↳ {plannedLabel}</p>
+          ) : null}
         </div>
+
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="text-base tabular-nums">
             {item.price != null
