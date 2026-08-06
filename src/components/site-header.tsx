@@ -43,9 +43,6 @@ export function SiteHeader({
       <div className={`${containerClassName} flex items-center justify-between py-4`}>
         <Link to={email ? "/lists" : "/"} className="flex items-baseline gap-2">
           <Wordmark />
-          <span className="label-caps hidden text-[0.86rem] text-muted-foreground sm:inline">
-            {t("common.tagline")}
-          </span>
         </Link>
 
         <div className="flex items-center gap-4">
