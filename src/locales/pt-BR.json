@@ -106,7 +106,14 @@
       "currencyLabel": "Moeda",
       "imageLabel": "URL da imagem (opcional)",
       "imagePlaceholder": "https://…",
-      "save": "Salvar item"
+      "save": "Salvar item",
+      "uploadLink": "ou envie uma foto",
+      "uploading": "Enviando…",
+      "uploadReplace": "Substituir",
+      "uploadRemove": "Remover",
+      "uploadTypeError": "Escolha um arquivo de imagem.",
+      "uploadSizeError": "A imagem deve ter menos de 5MB.",
+      "uploadFailed": "Falha no envio. Tente novamente."
     }
   },
   "item": {
