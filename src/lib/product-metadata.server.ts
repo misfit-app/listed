@@ -1,3 +1,26 @@
+const BROWSER_HEADERS: Record<string, string> = {
+  "user-agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+  accept:
+    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+  "accept-language": "en-US,en;q=0.9",
+  "accept-encoding": "gzip, deflate, br",
+  "upgrade-insecure-requests": "1",
+  "sec-fetch-dest": "document",
+  "sec-fetch-mode": "navigate",
+  "sec-fetch-site": "none",
+  "sec-fetch-user": "?1",
+  "sec-ch-ua": '"Chromium";v="138", "Google Chrome";v="138", "Not=A?Brand";v="24"',
+  "sec-ch-ua-mobile": "?0",
+  "sec-ch-ua-platform": '"Windows"',
+  "cache-control": "no-cache",
+  pragma: "no-cache",
+};
+
+// Statuses that indicate the site rejected a non-browser request rather than
+// genuinely lacking the page. Never retried — one attempt per URL.
+const BLOCKING_STATUSES = new Set([401, 403, 405, 406, 429, 503]);
+
 export type ProductMetadata = {
   title: string | null;
   image_url: string | null;
@@ -166,24 +189,43 @@ export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetad
   if (target.protocol !== "http:" && target.protocol !== "https:") return empty;
 
   let html = "";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
     const response = await fetch(target.toString(), {
       redirect: "follow",
       signal: controller.signal,
-      headers: {
-        "user-agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-        accept: "text/html,application/xhtml+xml",
-        "accept-language": "en-US,en;q=0.9",
-      },
+      headers: BROWSER_HEADERS,
     });
-    clearTimeout(timeout);
-    if (!response.ok) return empty;
+
+    if (!response.ok) {
+      const blocked = BLOCKING_STATUSES.has(response.status);
+      console.warn(
+        `[product-metadata] fetch failed status=${response.status} reason=${
+          blocked ? "blocked" : "http_error"
+        } domain=${storeDomain}`,
+      );
+      return empty;
+    }
+
+    const contentType = response.headers.get("content-type") ?? "";
+    if (contentType && !/html|xml|text\//i.test(contentType)) {
+      console.warn(
+        `[product-metadata] unsupported content-type="${contentType}" domain=${storeDomain}`,
+      );
+      return empty;
+    }
+
     html = (await response.text()).slice(0, 900_000);
-  } catch {
+  } catch (error) {
+    const aborted = error instanceof Error && error.name === "AbortError";
+    console.warn(
+      `[product-metadata] fetch failed reason=${aborted ? "timeout" : "network_error"} domain=${storeDomain}`,
+      aborted ? "" : error,
+    );
     return empty;
+  } finally {
+    clearTimeout(timeout);
   }
 
   const jsonLd = fromJsonLd(html);
