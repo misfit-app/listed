@@ -17,6 +17,7 @@ import { Route as SharedTokenRouteImport } from './routes/shared.$token'
 import { Route as AuthenticatedListsIndexRouteImport } from './routes/_authenticated/lists.index'
 import { Route as AuthenticatedListsListIdRouteImport } from './routes/_authenticated/lists.$listId'
 import { Route as AuthenticatedListsListIdReviewRouteImport } from './routes/_authenticated/lists.$listId_.review'
+import { Route as ApiPublicItemImageSplatRouteImport } from './routes/api/public/item-image.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,6 +60,11 @@ const AuthenticatedListsListIdReviewRoute =
     path: '/lists/$listId/review',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicItemImageSplatRoute = ApiPublicItemImageSplatRouteImport.update({
+  id: '/api/public/item-image/$',
+  path: '/api/public/item-image/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/lists/': typeof AuthenticatedListsIndexRoute
   '/lists/$listId/review': typeof AuthenticatedListsListIdReviewRoute
+  '/api/public/item-image/$': typeof ApiPublicItemImageSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/lists': typeof AuthenticatedListsIndexRoute
   '/lists/$listId/review': typeof AuthenticatedListsListIdReviewRoute
+  '/api/public/item-image/$': typeof ApiPublicItemImageSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/_authenticated/lists/$listId': typeof AuthenticatedListsListIdRoute
   '/_authenticated/lists/': typeof AuthenticatedListsIndexRoute
   '/_authenticated/lists/$listId_/review': typeof AuthenticatedListsListIdReviewRoute
+  '/api/public/item-image/$': typeof ApiPublicItemImageSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/lists/$listId'
     | '/lists/'
     | '/lists/$listId/review'
+    | '/api/public/item-image/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/lists/$listId'
     | '/lists'
     | '/lists/$listId/review'
+    | '/api/public/item-image/$'
   id:
     | '__root__'
     | '/'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lists/$listId'
     | '/_authenticated/lists/'
     | '/_authenticated/lists/$listId_/review'
+    | '/api/public/item-image/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -126,6 +138,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SharedTokenRoute: typeof SharedTokenRoute
+  ApiPublicItemImageSplatRoute: typeof ApiPublicItemImageSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -186,6 +199,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedListsListIdReviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/item-image/$': {
+      id: '/api/public/item-image/$'
+      path: '/api/public/item-image/$'
+      fullPath: '/api/public/item-image/$'
+      preLoaderRoute: typeof ApiPublicItemImageSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -210,6 +230,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SharedTokenRoute: SharedTokenRoute,
+  ApiPublicItemImageSplatRoute: ApiPublicItemImageSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
