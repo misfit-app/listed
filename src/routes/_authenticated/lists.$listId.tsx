@@ -10,6 +10,8 @@ import { ItemCard, type ItemCardData } from "@/components/item-card";
 import { TotalsBar } from "@/components/totals-bar";
 import { BudgetBar } from "@/components/budget-bar";
 import { PlanningSection } from "@/components/planning-section";
+import { ManualImageField } from "@/components/manual-image-field";
+
 import { useT } from "@/lib/i18n";
 import { getProductMetadata } from "@/lib/product-metadata.functions";
 
