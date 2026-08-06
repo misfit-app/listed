@@ -239,7 +239,7 @@ function ListDetailPage() {
       setManual(null);
       queryClient.invalidateQueries({ queryKey: ["list-items", listId] });
       queryClient.invalidateQueries({ queryKey: ["lists"] });
-      triggerInstallPrompt();
+      
       if (list?.planning_enabled && checklist.some((entry) => !entry.linked_item_id)) {
         setPendingLinkItemId(newItemId);
       }
