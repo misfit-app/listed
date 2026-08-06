@@ -7,6 +7,7 @@ import { Wordmark } from "@/components/site-header";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { FeedbackLink } from "@/components/feedback-dialog";
 import { useT } from "@/lib/i18n";
+import { triggerInstallPrompt } from "@/lib/install-prompt";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
