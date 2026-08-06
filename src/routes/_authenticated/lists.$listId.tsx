@@ -584,16 +584,15 @@ function ListDetailPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="label-caps text-muted-foreground">
-                  {t("addItem.manualEntry.imageLabel")}
-                </label>
-                <input
+                <ManualImageField
                   value={manual.image_url}
-                  onChange={(event) => setManual({ ...manual, image_url: event.target.value })}
-                  className="mt-2 w-full border-b border-input bg-transparent py-2 outline-none focus:border-ring"
+                  onChange={(next) => setManual({ ...manual, image_url: next })}
+                  userId={user.id}
+                  label={t("addItem.manualEntry.imageLabel")}
                   placeholder={t("addItem.manualEntry.imagePlaceholder")}
                 />
               </div>
+
             </div>
             <div className="mt-6 flex gap-3">
               <button
