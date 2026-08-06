@@ -198,5 +198,22 @@
     "body": "Comece a sua própria lista — cole links de qualquer loja e veja o total num só lugar.",
     "start": "Começar minha lista",
     "myLists": "Ir para minhas listas"
+  },
+  "install": {
+    "title": "Adicione o Listed à tela de início",
+    "benefit": "Abra suas listas com um toque enquanto faz compras.",
+    "add": "Adicionar à tela de início",
+    "later": "Talvez depois",
+    "gotIt": "Entendi",
+    "ios": {
+      "step1": "Toque no ícone de Compartilhar no Safari",
+      "step2": "Escolha “Adicionar à Tela de Início”"
+    }
+  },
+  "inAppBrowser": {
+    "message": "Para a melhor experiência, abra no Safari ou Chrome",
+    "copy": "Copiar link",
+    "copied": "Copiado",
+    "dismiss": "Fechar"
   }
 }
