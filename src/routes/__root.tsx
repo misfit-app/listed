@@ -14,6 +14,10 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { I18nProvider } from "@/lib/i18n";
+import { registerServiceWorker } from "@/lib/pwa";
+import { InstallPrompt } from "@/components/install-prompt";
+import { InAppBrowserBanner } from "@/components/in-app-browser-banner";
+
 
 
 function NotFoundComponent() {
@@ -99,12 +103,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Save product links from any fashion store into named lists. See each piece's image and price, keep a running total, and share read-only." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/cba5a953-b640-4804-a3ab-02a0ae337c7c/id-preview-6d396271--0bb80ad8-b52b-4b21-8fbf-db7677e7b6bd.lovable.app-1785852801196.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/cba5a953-b640-4804-a3ab-02a0ae337c7c/id-preview-6d396271--0bb80ad8-b52b-4b21-8fbf-db7677e7b6bd.lovable.app-1785852801196.png" },
+      { name: "theme-color", content: "#F5F1E6" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Listed" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "manifest", href: "/manifest.json" },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -113,6 +125,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
+
 
   shellComponent: RootShell,
   component: RootComponent,
