@@ -198,5 +198,22 @@
     "body": "Start your own list — paste links from any store and keep the total in one place.",
     "start": "Start your own list",
     "myLists": "Go to my lists"
+  },
+  "install": {
+    "title": "Add Listed to your home screen",
+    "benefit": "Open your lists in one tap while you're out shopping.",
+    "add": "Add to Home Screen",
+    "later": "Maybe later",
+    "gotIt": "Got it",
+    "ios": {
+      "step1": "Tap the Share icon in Safari",
+      "step2": "Choose “Add to Home Screen”"
+    }
+  },
+  "inAppBrowser": {
+    "message": "For the best experience, open this in Safari or Chrome",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "dismiss": "Dismiss"
   }
 }
