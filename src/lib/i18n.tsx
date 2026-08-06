@@ -114,11 +114,19 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
+const FALLBACK_I18N: I18nValue = {
+  locale: "en",
+  setLocale: () => {},
+  t: (key, vars) => interpolate(lookup(en, key) ?? key, vars),
+  intlLocale: INTL_LOCALE.en,
+};
+
 export function useI18n(): I18nValue {
-  const context = useContext(I18nContext);
-  if (!context) throw new Error("useI18n must be used inside I18nProvider");
-  return context;
+  // Fall back to English instead of throwing, so a missing/stale provider
+  // (e.g. during a hot reload) never blanks the whole page.
+  return useContext(I18nContext) ?? FALLBACK_I18N;
 }
+
 
 export function useT(): TranslateFn {
   return useI18n().t;
