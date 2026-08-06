@@ -18,11 +18,16 @@ export const Route = createFileRoute("/_authenticated/lists/$listId")({
   head: () => ({
     meta: [
       { title: "List — Listed" },
-      { name: "description", content: "Your saved pieces, prices and running total." },
+      {
+        name: "description",
+        content:
+          "View and manage your fashion shopping list: track saved pieces, compare prices, and keep a running total of your planned purchases.",
+      },
       { property: "og:title", content: "List — Listed" },
       {
         property: "og:description",
-        content: "Your saved pieces, prices and running total.",
+        content:
+          "View and manage your fashion shopping list: track saved pieces, compare prices, and keep a running total of your planned purchases.",
       },
     ],
   }),

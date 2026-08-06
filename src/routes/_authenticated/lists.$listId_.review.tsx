@@ -143,9 +143,9 @@ function ReviewPage() {
                     <p className="label-caps text-muted-foreground">
                       {item.store_domain ?? t("item.link")}
                     </p>
-                    <h3 className="mt-1 line-clamp-2 text-base leading-snug sm:text-lg">
+                    <h2 className="mt-1 line-clamp-2 text-base leading-snug sm:text-lg">
                       {item.title ?? item.url}
-                    </h3>
+                    </h2>
                   </div>
 
                   <div className="flex shrink-0 flex-col items-end gap-2">

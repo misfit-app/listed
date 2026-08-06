@@ -18,8 +18,8 @@ export const Route = createFileRoute("/shared/$token")({
     const name = loaderData?.list?.name;
     const title = name ? `${name} — a Listed list` : "List not found — Listed";
     const description = name
-      ? `A read-only fashion shopping list shared from Listed: ${name}.`
-      : "This Listed share link doesn't match any list.";
+      ? `A read-only fashion shopping list shared from Listed: ${name}. Browse the saved pieces, prices and running total.`
+      : "This shared fashion shopping list could not be found. It may have been deleted, or the share link might be incorrect.";
     return {
       meta: [
         { title },
