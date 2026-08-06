@@ -66,6 +66,7 @@ function AuthPage() {
           options: { emailRedirectTo: `${window.location.origin}/lists` },
         });
         if (error) throw error;
+        triggerInstallPrompt();
         if (data.session) {
           navigate({ to: "/lists", replace: true });
         } else {
