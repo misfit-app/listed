@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { triggerInstallPrompt } from "@/lib/install-prompt";
+
 import { ArrowLeft, Check, ClipboardList, Share2, Trash } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
@@ -237,10 +239,12 @@ function ListDetailPage() {
       setManual(null);
       queryClient.invalidateQueries({ queryKey: ["list-items", listId] });
       queryClient.invalidateQueries({ queryKey: ["lists"] });
+      triggerInstallPrompt();
       if (list?.planning_enabled && checklist.some((entry) => !entry.linked_item_id)) {
         setPendingLinkItemId(newItemId);
       }
     },
+
     onError: (error) => toast.error(error.message),
   });
 
