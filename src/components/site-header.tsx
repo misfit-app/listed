@@ -8,8 +8,14 @@ import { useT } from "@/lib/i18n";
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`font-display text-3xl tracking-tight ${className}`}>
+    <span
+      aria-label="Listed plus"
+      className={`font-display text-3xl tracking-tight ${className}`}
+    >
       Listed
+      <sup aria-hidden="true" className="ml-0.5 align-super text-[0.38em] leading-none">
+        +
+      </sup>
     </span>
   );
 }
