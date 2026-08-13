@@ -215,5 +215,16 @@
     "copy": "Copiar link",
     "copied": "Copiado",
     "dismiss": "Fechar"
+  },
+  "legal": {
+    "privacy": "Privacidade",
+    "terms": "Termos",
+    "impressum": "Impressum"
+  },
+  "notFound": {
+    "title": "Esta página não existe",
+    "body": "A página que você procura não está aqui — ela pode ter mudado de lugar ou o link está incompleto.",
+    "home": "Ir para o início",
+    "lists": "Minhas listas"
   }
 }

@@ -110,11 +110,6 @@ function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-5 py-8">
-          <p className="label-caps text-muted-foreground">{t("landing.footer")}</p>
-        </div>
-      </footer>
     </div>
   );
 }
