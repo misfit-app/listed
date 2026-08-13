@@ -174,7 +174,12 @@ function RootComponent() {
       <I18nProvider>
         <InAppBrowserBanner />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+        <div className="flex min-h-screen flex-col">
+          <div className="flex-1">
+            <Outlet />
+          </div>
+          <SiteFooter />
+        </div>
         <InstallPrompt />
         <Toaster position="top-center" />
       </I18nProvider>
