@@ -72,7 +72,7 @@ function Landing() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div>
       <SiteHeader />
 
       <main>
