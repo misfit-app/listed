@@ -89,12 +89,12 @@ function Landing() {
               >
                 {t("landing.cta.start")}
               </button>
-              <button
-                onClick={scrollToHowItWorks}
-                className="label-caps w-full border border-border px-7 py-4 text-foreground transition-colors hover:bg-secondary sm:w-auto"
+              <Link
+                to="/auth"
+                className="label-caps w-full text-center text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground sm:w-auto"
               >
-                {t("landing.cta.howItWorks")}
-              </button>
+                {t("landing.cta.haveAccount")}
+              </Link>
             </div>
           </div>
 
