@@ -21,6 +21,30 @@ const BROWSER_HEADERS: Record<string, string> = {
 // genuinely lacking the page. Never retried — one attempt per URL.
 const BLOCKING_STATUSES = new Set([401, 403, 405, 406, 429, 503]);
 
+// Domains known to always block automated fetches. Extend this list as new
+// blockers are identified — direct fetches are skipped for these entirely.
+const KNOWN_BLOCKED_DOMAINS = [
+  "zara.com",
+  "hm.com",
+  "www2.hm.com",
+  "zalando.com",
+  "zalando.de",
+  "zalando.co.uk",
+  "zalando.fr",
+  "zalando.it",
+  "zalando.es",
+  "zalando.nl",
+  "zalando.pl",
+  "zalando.se",
+];
+
+export function isKnownBlockedDomain(hostname: string): boolean {
+  const host = hostname.replace(/^www\./, "").toLowerCase();
+  return KNOWN_BLOCKED_DOMAINS.some(
+    (domain) => host === domain || host.endsWith(`.${domain}`) || host.endsWith(domain),
+  );
+}
+
 export type ProductMetadata = {
   title: string | null;
   image_url: string | null;
@@ -28,7 +52,14 @@ export type ProductMetadata = {
   currency: string | null;
   store_domain: string | null;
   success: boolean;
+  /** Which path produced the data: direct fetch, Wayback snapshot, or nothing. */
+  source: "direct" | "archive" | "none";
+  /** True when the domain is on the known-blocked list. */
+  blocked: boolean;
+  /** True when values came from an archived snapshot and may be stale. */
+  stale: boolean;
 };
+
 
 function decodeEntities(value: string) {
   return value
