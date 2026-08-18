@@ -348,7 +348,7 @@ function ListDetailPage() {
   const shareResumedRef = useRef(false);
   useEffect(() => {
     if (!resumeShare || shareResumedRef.current) return;
-    if (user.is_anonymous || !listQuery.data?.share_token) return;
+    if (!listQuery.data?.share_token) return;
     shareResumedRef.current = true;
     void handleShare();
     navigate({ to: "/lists/$listId", params: { listId }, search: {}, replace: true });
