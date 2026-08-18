@@ -302,8 +302,15 @@ function ListDetailPage() {
         price: metadata.price != null ? String(metadata.price) : "",
         currency: metadata.currency ?? "EUR",
         image_url: metadata.image_url ?? "",
+        blocked: metadata.blocked,
+        stale: metadata.stale,
       });
-      toast.info(t("addItem.manualEntry.notice"));
+      toast.info(
+        metadata.blocked
+          ? t("addItem.manualEntry.blockedNotice", { store: metadata.store_domain ?? "" })
+          : t("addItem.manualEntry.notice"),
+      );
+
     },
     onError: () => toast.error(t("addItem.fetchFailed")),
   });
