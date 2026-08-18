@@ -43,7 +43,18 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
       <div className={`${containerClassName} flex items-center justify-between py-4`}>
-        <Link to={email ? "/lists" : "/"} className="flex items-baseline gap-2">
+        <Link
+          to={email ? "/lists" : "/"}
+          className="flex items-baseline gap-2"
+          onClick={(event) => {
+            // Anonymous users with unsaved items shouldn't silently land back
+            // on the marketing page.
+            if (!email && hasUnsavedWork) {
+              event.preventDefault();
+              openPrompt("home");
+            }
+          }}
+        >
           <Wordmark />
         </Link>
 
