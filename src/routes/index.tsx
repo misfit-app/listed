@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { ensureAnonymousSession } from "@/lib/anon-session";
 import { SiteHeader } from "@/components/site-header";
 import { useT } from "@/lib/i18n";
 import heroImage from "@/assets/hero.jpg";
@@ -29,11 +31,34 @@ function Landing() {
   const navigate = useNavigate();
   const t = useT();
 
+  const [starting, setStarting] = useState(false);
+
+  // Only people with a real account skip the landing page; an anonymous
+  // session still sees it.
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/lists", replace: true });
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user && !data.user.is_anonymous) navigate({ to: "/lists", replace: true });
     });
   }, [navigate]);
+
+  async function startList() {
+    setStarting(true);
+    try {
+      const user = await ensureAnonymousSession();
+      if (!user) throw new Error(t("auth.errors.generic"));
+      const { data, error } = await supabase
+        .from("lists")
+        .insert({ name: t("landing.firstListName"), owner_id: user.id })
+        .select("id")
+        .single();
+      if (error) throw error;
+      navigate({ to: "/lists/$listId", params: { listId: data.id } });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("auth.errors.generic"));
+    } finally {
+      setStarting(false);
+    }
+  }
 
   const features = [
     {
@@ -70,12 +95,13 @@ function Landing() {
               {t("landing.hero.subtitle")}
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-5">
-              <Link
-                to="/auth"
-                className="label-caps bg-primary px-7 py-4 text-primary-foreground transition-opacity hover:opacity-85"
+              <button
+                onClick={startList}
+                disabled={starting}
+                className="label-caps bg-primary px-7 py-4 text-primary-foreground transition-opacity hover:opacity-85 disabled:opacity-50"
               >
                 {t("landing.cta.start")}
-              </Link>
+              </button>
               <Link
                 to="/auth"
                 className="label-caps text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"

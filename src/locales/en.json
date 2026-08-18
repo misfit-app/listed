@@ -36,7 +36,8 @@
         "body": "Every list gets a private link. Friends see the pieces and the total, and can't change a thing."
       }
     },
-    "footer": "Listed — save it, see it, share it"
+    "footer": "Listed — save it, see it, share it",
+    "firstListName": "My list"
   },
   "auth": {
     "signInTitle": "Welcome back.",

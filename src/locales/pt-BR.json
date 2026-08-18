@@ -36,7 +36,8 @@
         "body": "Cada lista ganha um link privado. Seus amigos veem as peças e o total, e não podem mudar nada."
       }
     },
-    "footer": "Listed — salve, veja, compartilhe"
+    "footer": "Listed — salve, veja, compartilhe",
+    "firstListName": "Minha lista"
   },
   "auth": {
     "signInTitle": "Bem-vindo de volta.",
