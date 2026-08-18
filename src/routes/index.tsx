@@ -137,18 +137,6 @@ function Landing() {
           </div>
         </section>
 
-        <section className="border-t border-border">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:grid-cols-3">
-            {features.map((feature) => (
-              <div key={feature.key}>
-                <h2 className="text-2xl">{feature.title}</h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {feature.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
       </main>
 
     </div>
