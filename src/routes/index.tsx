@@ -29,7 +29,6 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const navigate = useNavigate();
   const t = useT();
-  const howItWorksRef = useRef<HTMLDivElement>(null);
 
   const [starting, setStarting] = useState(false);
 
@@ -58,11 +57,6 @@ function Landing() {
     } finally {
       setStarting(false);
     }
-  }
-
-  function scrollToHowItWorks(event: React.MouseEvent) {
-    event.preventDefault();
-    howItWorksRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   const steps = [
