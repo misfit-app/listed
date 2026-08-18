@@ -194,25 +194,49 @@ function absoluteUrl(candidate: string | null, base: string): string | null {
 
 // Turn a descriptive URL slug into a readable product title. Returns null when
 // the path has nothing usable (numeric-only paths, e.g. hm.com).
+const GENERIC_SLUG_WORDS = new Set([
+  "productpage",
+  "product",
+  "products",
+  "p",
+  "dp",
+  "gp",
+  "item",
+  "items",
+  "prod",
+  "art",
+  "sku",
+  "en",
+  "us",
+  "de",
+  "shop",
+  "buy",
+]);
+
 export function titleFromUrlPath(target: URL): string | null {
   const segments = target.pathname.split("/").filter(Boolean);
   for (let i = segments.length - 1; i >= 0; i--) {
-    let slug = decodeURIComponent(segments[i]!)
+    const slug = decodeURIComponent(segments[i]!)
       .replace(/\.(html?|php|aspx?)$/i, "")
-      .replace(/[_+]/g, "-");
-    // strip trailing product-id patterns: -p01541751, -1234567, -art123456
-    slug = slug
-      .replace(/-(?:p|prod|product|art|sku|id)?\d[\w\d]*$/i, "")
-      .replace(/-+$/, "");
-    const words = slug.split("-").filter((w) => /[a-z]/i.test(w) && w.length > 1);
-    if (words.length < 2 && !(words.length === 1 && words[0]!.length > 3)) continue;
+      .replace(/\.\d+$/, "")
+      .replace(/[_+.]/g, "-");
+    // Keep only alphabetic, non-generic words — this drops product IDs
+    // (p01541751, ni112a0abc, a11) and boilerplate path segments.
+    const words = slug
+      .split("-")
+      .filter(
+        (word) =>
+          /^[a-z]+$/i.test(word) && word.length > 1 && !GENERIC_SLUG_WORDS.has(word.toLowerCase()),
+      );
+    if (words.length < 2) continue;
     const title = words
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(" ");
     return title.slice(0, 300);
   }
   return null;
 }
+
 
 type ParsedHtml = {
   title: string | null;
