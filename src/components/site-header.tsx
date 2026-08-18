@@ -31,6 +31,7 @@ export function SiteHeader({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const t = useT();
+  const { hasUnsavedWork, openPrompt } = useAnonGuard();
 
   async function signOut() {
     await queryClient.cancelQueries();
