@@ -21,6 +21,7 @@ import { InstallPrompt } from "@/components/install-prompt";
 import { InAppBrowserBanner } from "@/components/in-app-browser-banner";
 import { AnonymousBanner } from "@/components/anonymous-banner";
 import { ensureAnonymousSession } from "@/lib/anon-session";
+import { AnonGuardProvider } from "@/lib/anon-guard";
 
 
 
