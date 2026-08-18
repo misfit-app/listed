@@ -16,11 +16,29 @@
       "titleLine1": "Tudo o que você quer,",
       "titleLine2": "em uma página.",
       "subtitle": "Cole o link de um produto de qualquer loja. O Listed traz a imagem, o título e o preço, mantém um total atualizado e transforma tudo em um link que você pode enviar para qualquer pessoa.",
-      "imageAlt": "Camisa de linho neutra, bolsa de couro caramelo e lenço de seda sobre um fundo creme"
+      "imageAlt": "Captura de tela do app mostrando uma lista de compras de moda com cartões de produtos e um total atualizado"
     },
     "cta": {
       "start": "Começar uma lista",
-      "haveAccount": "Já tenho uma conta"
+      "haveAccount": "Já tenho uma conta",
+      "howItWorks": "Veja como funciona"
+    },
+    "howItWorks": {
+      "eyebrow": "Como funciona",
+      "steps": {
+        "paste": {
+          "title": "Cole um link",
+          "body": "De qualquer loja, qualquer produto."
+        },
+        "total": {
+          "title": "Veja o total",
+          "body": "Imagem, preço e total atualizado, automaticamente."
+        },
+        "share": {
+          "title": "Compartilhe",
+          "body": "Um link só para leitura, ou guarde só para você."
+        }
+      }
     },
     "features": {
       "paste": {
@@ -34,6 +52,14 @@
       "share": {
         "title": "Compartilhe só para leitura",
         "body": "Cada lista ganha um link privado. Seus amigos veem as peças e o total, e não podem mudar nada."
+      },
+      "budget": {
+        "title": "Defina um orçamento",
+        "body": "Veja o quanto você planeja gastar e acompanhe enquanto adiciona itens."
+      },
+      "planning": {
+        "title": "Planeje antes de comprar",
+        "body": "Escreva o que você está procurando e vá marcando conforme encontra."
       }
     },
     "footer": "Listed — salve, veja, compartilhe",
