@@ -16,11 +16,29 @@
       "titleLine1": "Everything you want,",
       "titleLine2": "on one page.",
       "subtitle": "Paste a product link from any store. Listed pulls in the image, the title and the price, keeps a running total, and turns the whole thing into a link you can send to anyone.",
-      "imageAlt": "Neutral linen shirt, tan leather bag and silk scarf on a cream backdrop"
+      "imageAlt": "App screenshot showing a fashion shopping list with product cards and a running total"
     },
     "cta": {
       "start": "Start a list",
-      "haveAccount": "I already have an account"
+      "haveAccount": "I already have an account",
+      "howItWorks": "See how it works"
+    },
+    "howItWorks": {
+      "eyebrow": "How it works",
+      "steps": {
+        "paste": {
+          "title": "Paste a link",
+          "body": "From any store, any product."
+        },
+        "total": {
+          "title": "See the total",
+          "body": "Image, price, and running total, automatically."
+        },
+        "share": {
+          "title": "Share it",
+          "body": "A read-only link, or keep it just for you."
+        }
+      }
     },
     "features": {
       "paste": {
@@ -34,6 +52,14 @@
       "share": {
         "title": "Share read-only",
         "body": "Every list gets a private link. Friends see the pieces and the total, and can't change a thing."
+      },
+      "budget": {
+        "title": "Set a budget",
+        "body": "See what you've set out to spend, and watch it live as you add items."
+      },
+      "planning": {
+        "title": "Plan before you buy",
+        "body": "Write down what you're looking for, then check it off as you find it."
       }
     },
     "footer": "Listed — save it, see it, share it",
