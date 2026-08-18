@@ -56,6 +56,7 @@ function ListDetailPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const t = useT();
+  const { openPrompt } = useAnonGuard();
   const fetchMetadata = useServerFn(getProductMetadata);
 
   const [url, setUrl] = useState("");
