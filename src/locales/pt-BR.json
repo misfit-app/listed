@@ -248,6 +248,14 @@
       "back": "Voltar",
       "moved": "Suas listas foram movidas para esta conta.",
       "moveFailed": "Não foi possível mover suas listas."
+    },
+    "prompt": {
+      "title": "Salvar esta lista antes?",
+      "body": "Esta lista está em uma sessão temporária. Crie uma conta e tudo o que você adicionou continua exatamente onde está.",
+      "create": "Criar conta",
+      "leave": "Sair sem salvar",
+      "notNow": "Agora não",
+      "close": "Fechar"
     }
   }
 }

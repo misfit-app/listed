@@ -21,6 +21,7 @@ import { InstallPrompt } from "@/components/install-prompt";
 import { InAppBrowserBanner } from "@/components/in-app-browser-banner";
 import { AnonymousBanner } from "@/components/anonymous-banner";
 import { ensureAnonymousSession } from "@/lib/anon-session";
+import { AnonGuardProvider } from "@/lib/anon-guard";
 
 
 
@@ -180,17 +181,19 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
-        <InAppBrowserBanner />
-        <AnonymousBanner />
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <div className="flex min-h-screen flex-col">
-          <div className="flex-1">
-            <Outlet />
+        <AnonGuardProvider>
+          <InAppBrowserBanner />
+          <AnonymousBanner />
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <div className="flex min-h-screen flex-col">
+            <div className="flex-1">
+              <Outlet />
+            </div>
+            <SiteFooter />
           </div>
-          <SiteFooter />
-        </div>
-        <InstallPrompt />
-        <Toaster position="top-center" />
+          <InstallPrompt />
+          <Toaster position="top-center" />
+        </AnonGuardProvider>
       </I18nProvider>
 
     </QueryClientProvider>

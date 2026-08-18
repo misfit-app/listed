@@ -15,7 +15,7 @@ import { ManualImageField } from "@/components/manual-image-field";
 
 import { useT } from "@/lib/i18n";
 import { getProductMetadata } from "@/lib/product-metadata.functions";
-import { setPendingShare } from "@/lib/anon-session";
+import { useAnonGuard } from "@/lib/anon-guard";
 
 
 export const Route = createFileRoute("/_authenticated/lists/$listId")({
@@ -56,6 +56,7 @@ function ListDetailPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const t = useT();
+  const { openPrompt } = useAnonGuard();
   const fetchMetadata = useServerFn(getProductMetadata);
 
   const [url, setUrl] = useState("");
@@ -330,8 +331,7 @@ function ListDetailPage() {
     if (!token) return;
     // Sharing is the point where an account becomes required.
     if (user.is_anonymous) {
-      setPendingShare(listId);
-      navigate({ to: "/auth", search: { mode: "signup" } });
+      openPrompt("share", listId);
       return;
     }
     const shareUrl = `${window.location.origin}/shared/${token}`;

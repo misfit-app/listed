@@ -248,6 +248,14 @@
       "back": "Back",
       "moved": "Your lists moved to this account.",
       "moveFailed": "Your lists couldn't be moved."
+    },
+    "prompt": {
+      "title": "Save this list first?",
+      "body": "This list lives in a temporary session. Create an account and everything you've added stays exactly where it is.",
+      "create": "Create account",
+      "leave": "Leave without saving",
+      "notNow": "Not now",
+      "close": "Close"
     }
   }
 }
