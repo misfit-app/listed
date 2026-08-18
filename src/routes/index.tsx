@@ -71,34 +71,6 @@ function Landing() {
     { key: "share", title: t("landing.howItWorks.steps.share.title"), body: t("landing.howItWorks.steps.share.body") },
   ];
 
-  const features = [
-    {
-      key: "paste",
-      title: t("landing.features.paste.title"),
-      body: t("landing.features.paste.body"),
-    },
-    {
-      key: "totals",
-      title: t("landing.features.totals.title"),
-      body: t("landing.features.totals.body"),
-    },
-    {
-      key: "share",
-      title: t("landing.features.share.title"),
-      body: t("landing.features.share.body"),
-    },
-    {
-      key: "budget",
-      title: t("landing.features.budget.title"),
-      body: t("landing.features.budget.body"),
-    },
-    {
-      key: "planning",
-      title: t("landing.features.planning.title"),
-      body: t("landing.features.planning.body"),
-    },
-  ];
-
   return (
     <div className="min-h-screen">
       <SiteHeader />
