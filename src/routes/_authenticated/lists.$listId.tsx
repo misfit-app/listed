@@ -47,7 +47,10 @@ type ManualDraft = {
   price: string;
   currency: string;
   image_url: string;
+  blocked: boolean;
+  stale: boolean;
 };
+
 
 function ListDetailPage() {
   const { listId } = Route.useParams();
