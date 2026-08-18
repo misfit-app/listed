@@ -125,6 +125,8 @@
     "fetchFailed": "That link couldn't be read. Check the URL and try again.",
     "manualEntry": {
       "notice": "We couldn't read that page — add the details yourself.",
+      "blockedNotice": "{{store}} doesn't allow automatic previews — add the details below.",
+      "archiveNotice": "We found an archived snapshot — details may be out of date, so please check the price.",
       "heading": "Add details manually",
       "titleLabel": "Title",
       "titlePlaceholder": "Silk slip dress",

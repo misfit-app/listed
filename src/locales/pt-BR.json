@@ -125,6 +125,8 @@
     "fetchFailed": "Não foi possível ler esse link. Confira a URL e tente de novo.",
     "manualEntry": {
       "notice": "Não conseguimos ler essa página — adicione os detalhes você mesmo.",
+      "blockedNotice": "A {{store}} não permite pré-visualizações automáticas — adicione os detalhes abaixo.",
+      "archiveNotice": "Encontramos um snapshot arquivado — os dados podem estar desatualizados, confira o preço.",
       "heading": "Adicionar detalhes manualmente",
       "titleLabel": "Título",
       "titlePlaceholder": "Vestido de seda",

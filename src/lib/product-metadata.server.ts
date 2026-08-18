@@ -21,6 +21,30 @@ const BROWSER_HEADERS: Record<string, string> = {
 // genuinely lacking the page. Never retried — one attempt per URL.
 const BLOCKING_STATUSES = new Set([401, 403, 405, 406, 429, 503]);
 
+// Domains known to always block automated fetches. Extend this list as new
+// blockers are identified — direct fetches are skipped for these entirely.
+const KNOWN_BLOCKED_DOMAINS = [
+  "zara.com",
+  "hm.com",
+  "www2.hm.com",
+  "zalando.com",
+  "zalando.de",
+  "zalando.co.uk",
+  "zalando.fr",
+  "zalando.it",
+  "zalando.es",
+  "zalando.nl",
+  "zalando.pl",
+  "zalando.se",
+];
+
+export function isKnownBlockedDomain(hostname: string): boolean {
+  const host = hostname.replace(/^www\./, "").toLowerCase();
+  return KNOWN_BLOCKED_DOMAINS.some(
+    (domain) => host === domain || host.endsWith(`.${domain}`) || host.endsWith(domain),
+  );
+}
+
 export type ProductMetadata = {
   title: string | null;
   image_url: string | null;
@@ -28,7 +52,14 @@ export type ProductMetadata = {
   currency: string | null;
   store_domain: string | null;
   success: boolean;
+  /** Which path produced the data: direct fetch, Wayback snapshot, or nothing. */
+  source: "direct" | "archive" | "none";
+  /** True when the domain is on the known-blocked list. */
+  blocked: boolean;
+  /** True when values came from an archived snapshot and may be stale. */
+  stale: boolean;
 };
+
 
 function decodeEntities(value: string) {
   return value
@@ -161,73 +192,60 @@ function absoluteUrl(candidate: string | null, base: string): string | null {
   }
 }
 
-export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetadata> {
-  let target: URL;
-  try {
-    target = new URL(rawUrl);
-  } catch {
-    return {
-      title: null,
-      image_url: null,
-      price: null,
-      currency: null,
-      store_domain: null,
-      success: false,
-    };
-  }
+// Turn a descriptive URL slug into a readable product title. Returns null when
+// the path has nothing usable (numeric-only paths, e.g. hm.com).
+const GENERIC_SLUG_WORDS = new Set([
+  "productpage",
+  "product",
+  "products",
+  "p",
+  "dp",
+  "gp",
+  "item",
+  "items",
+  "prod",
+  "art",
+  "sku",
+  "en",
+  "us",
+  "de",
+  "shop",
+  "buy",
+]);
 
-  const storeDomain = target.hostname.replace(/^www\./, "");
-  const empty: ProductMetadata = {
-    title: null,
-    image_url: null,
-    price: null,
-    currency: null,
-    store_domain: storeDomain,
-    success: false,
-  };
-
-  if (target.protocol !== "http:" && target.protocol !== "https:") return empty;
-
-  let html = "";
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
-  try {
-    const response = await fetch(target.toString(), {
-      redirect: "follow",
-      signal: controller.signal,
-      headers: BROWSER_HEADERS,
-    });
-
-    if (!response.ok) {
-      const blocked = BLOCKING_STATUSES.has(response.status);
-      console.warn(
-        `[product-metadata] fetch failed status=${response.status} reason=${
-          blocked ? "blocked" : "http_error"
-        } domain=${storeDomain}`,
+export function titleFromUrlPath(target: URL): string | null {
+  const segments = target.pathname.split("/").filter(Boolean);
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const slug = decodeURIComponent(segments[i]!)
+      .replace(/\.(html?|php|aspx?)$/i, "")
+      .replace(/\.\d+$/, "")
+      .replace(/[_+.]/g, "-");
+    // Keep only alphabetic, non-generic words — this drops product IDs
+    // (p01541751, ni112a0abc, a11) and boilerplate path segments.
+    const words = slug
+      .split("-")
+      .filter(
+        (word) =>
+          /^[a-z]+$/i.test(word) && word.length > 1 && !GENERIC_SLUG_WORDS.has(word.toLowerCase()),
       );
-      return empty;
-    }
-
-    const contentType = response.headers.get("content-type") ?? "";
-    if (contentType && !/html|xml|text\//i.test(contentType)) {
-      console.warn(
-        `[product-metadata] unsupported content-type="${contentType}" domain=${storeDomain}`,
-      );
-      return empty;
-    }
-
-    html = (await response.text()).slice(0, 900_000);
-  } catch (error) {
-    const aborted = error instanceof Error && error.name === "AbortError";
-    console.warn(
-      `[product-metadata] fetch failed reason=${aborted ? "timeout" : "network_error"} domain=${storeDomain}`,
-      aborted ? "" : error,
-    );
-    return empty;
-  } finally {
-    clearTimeout(timeout);
+    if (words.length < 2) continue;
+    const title = words
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(" ");
+    return title.slice(0, 300);
   }
+  return null;
+}
 
+
+type ParsedHtml = {
+  title: string | null;
+  image_url: string | null;
+  price: number | null;
+  currency: string | null;
+};
+
+function parseHtml(html: string, baseUrl: string): ParsedHtml {
   const jsonLd = fromJsonLd(html);
 
   const title =
@@ -243,7 +261,7 @@ export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetad
       metaContent(html, "og:image:secure_url") ??
       metaContent(html, "twitter:image") ??
       jsonLd.image,
-    target.toString(),
+    baseUrl,
   );
 
   const price =
@@ -268,7 +286,175 @@ export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetad
     image_url: image,
     price,
     currency,
-    store_domain: storeDomain,
-    success: Boolean(price != null && (title || image)),
   };
 }
+
+async function fetchHtml(
+  url: string,
+  timeoutMs: number,
+  storeDomain: string,
+  label: string,
+): Promise<string | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      redirect: "follow",
+      signal: controller.signal,
+      headers: BROWSER_HEADERS,
+    });
+    if (!response.ok) {
+      const blocked = BLOCKING_STATUSES.has(response.status);
+      console.warn(
+        `[product-metadata] ${label} fetch failed status=${response.status} reason=${
+          blocked ? "blocked" : "http_error"
+        } domain=${storeDomain}`,
+      );
+      return null;
+    }
+    const contentType = response.headers.get("content-type") ?? "";
+    if (contentType && !/html|xml|text\//i.test(contentType)) {
+      console.warn(
+        `[product-metadata] ${label} unsupported content-type="${contentType}" domain=${storeDomain}`,
+      );
+      return null;
+    }
+    return (await response.text()).slice(0, 900_000);
+  } catch (error) {
+    const aborted = error instanceof Error && error.name === "AbortError";
+    console.warn(
+      `[product-metadata] ${label} fetch failed reason=${aborted ? "timeout" : "network_error"} domain=${storeDomain}`,
+      aborted ? "" : error,
+    );
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// Ask the Wayback Machine whether a snapshot exists, then fetch it. Kept on a
+// short leash so manual entry is reached promptly.
+async function fetchArchivedHtml(
+  targetUrl: string,
+  storeDomain: string,
+): Promise<{ html: string; snapshotUrl: string } | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4000);
+  let snapshotUrl: string | null = null;
+  try {
+    const response = await fetch(
+      `https://archive.org/wayback/available?url=${encodeURIComponent(targetUrl)}`,
+      { signal: controller.signal, headers: { accept: "application/json" } },
+    );
+    if (!response.ok) {
+      console.warn(
+        `[product-metadata] archive lookup failed status=${response.status} domain=${storeDomain}`,
+      );
+      return null;
+    }
+    const payload = (await response.json()) as {
+      archived_snapshots?: { closest?: { available?: boolean; url?: string } };
+    };
+    const closest = payload.archived_snapshots?.closest;
+    if (!closest?.available || !closest.url) {
+      console.warn(`[product-metadata] archive snapshot missing domain=${storeDomain}`);
+      return null;
+    }
+    snapshotUrl = closest.url.replace(/^http:/, "https:");
+  } catch (error) {
+    const aborted = error instanceof Error && error.name === "AbortError";
+    console.warn(
+      `[product-metadata] archive lookup failed reason=${aborted ? "timeout" : "network_error"} domain=${storeDomain}`,
+    );
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  const html = await fetchHtml(snapshotUrl, 5000, storeDomain, "archive");
+  return html ? { html, snapshotUrl } : null;
+}
+
+export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetadata> {
+  let target: URL;
+  try {
+    target = new URL(rawUrl);
+  } catch {
+    return {
+      title: null,
+      image_url: null,
+      price: null,
+      currency: null,
+      store_domain: null,
+      success: false,
+      source: "none",
+      blocked: false,
+      stale: false,
+    };
+  }
+
+  const storeDomain = target.hostname.replace(/^www\./, "");
+  const blocked = isKnownBlockedDomain(target.hostname);
+  const failed: ProductMetadata = {
+    title: titleFromUrlPath(target),
+    image_url: null,
+    price: null,
+    currency: null,
+    store_domain: storeDomain,
+    success: false,
+    source: "none",
+    blocked,
+    stale: false,
+  };
+
+  if (target.protocol !== "http:" && target.protocol !== "https:") return failed;
+
+  // Known blockers: skip the guaranteed-rejected direct request.
+  if (!blocked) {
+    const html = await fetchHtml(target.toString(), 9000, storeDomain, "direct");
+    if (html) {
+      const parsed = parseHtml(html, target.toString());
+      const success = Boolean(parsed.price != null && (parsed.title || parsed.image_url));
+      if (success) {
+        console.info(`[product-metadata] path=direct result=success domain=${storeDomain}`);
+        return {
+          ...parsed,
+          store_domain: storeDomain,
+          success: true,
+          source: "direct",
+          blocked,
+          stale: false,
+        };
+      }
+      console.warn(`[product-metadata] path=direct result=incomplete domain=${storeDomain}`);
+    }
+  } else {
+    console.info(`[product-metadata] path=archive reason=known_blocked domain=${storeDomain}`);
+  }
+
+  const archived = await fetchArchivedHtml(target.toString(), storeDomain);
+  if (archived) {
+    const parsed = parseHtml(archived.html, archived.snapshotUrl);
+    if (parsed.price != null || parsed.title || parsed.image_url) {
+      console.info(`[product-metadata] path=archive result=success domain=${storeDomain}`);
+      return {
+        title: parsed.title ?? titleFromUrlPath(target),
+        image_url: parsed.image_url,
+        price: parsed.price,
+        currency: parsed.currency,
+        store_domain: storeDomain,
+        // Archived data may be stale, so always let the person confirm it.
+        success: false,
+        source: "archive",
+        blocked,
+        stale: true,
+      };
+    }
+  }
+
+  console.info(
+    `[product-metadata] path=manual result=fallback blocked=${blocked} domain=${storeDomain}`,
+  );
+  return failed;
+}
+

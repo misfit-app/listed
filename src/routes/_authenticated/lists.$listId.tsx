@@ -47,7 +47,10 @@ type ManualDraft = {
   price: string;
   currency: string;
   image_url: string;
+  blocked: boolean;
+  stale: boolean;
 };
+
 
 function ListDetailPage() {
   const { listId } = Route.useParams();
@@ -299,8 +302,15 @@ function ListDetailPage() {
         price: metadata.price != null ? String(metadata.price) : "",
         currency: metadata.currency ?? "EUR",
         image_url: metadata.image_url ?? "",
+        blocked: metadata.blocked,
+        stale: metadata.stale,
       });
-      toast.info(t("addItem.manualEntry.notice"));
+      toast.info(
+        metadata.blocked
+          ? t("addItem.manualEntry.blockedNotice", { store: metadata.store_domain ?? "" })
+          : t("addItem.manualEntry.notice"),
+      );
+
     },
     onError: () => toast.error(t("addItem.fetchFailed")),
   });
@@ -566,10 +576,37 @@ function ListDetailPage() {
             }}
             className="mt-6 border border-border bg-card p-5"
           >
+            {manual.blocked ? (
+              <p className="mb-4 border-l-2 border-primary pl-3 text-sm text-foreground">
+                {t("addItem.manualEntry.blockedNotice", {
+                  store: manual.store_domain ?? "",
+                })}
+              </p>
+            ) : manual.stale ? (
+              <p className="mb-4 border-l-2 border-primary pl-3 text-sm text-foreground">
+                {t("addItem.manualEntry.archiveNotice")}
+              </p>
+            ) : null}
             <p className="label-caps text-muted-foreground">
               {t("addItem.manualEntry.heading")}
             </p>
-            <p className="mt-2 text-sm text-muted-foreground">{manual.url}</p>
+            <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              {manual.store_domain ? (
+                <img
+                  src={`https://www.google.com/s2/favicons?sz=32&domain=${manual.store_domain}`}
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="h-4 w-4 shrink-0"
+                  onError={(event) => {
+                    event.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : null}
+              <span className="truncate">{manual.store_domain ?? manual.url}</span>
+            </div>
+            <p className="mt-1 break-all text-xs text-muted-foreground">{manual.url}</p>
+
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="label-caps text-muted-foreground">
