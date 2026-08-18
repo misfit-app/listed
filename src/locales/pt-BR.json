@@ -36,7 +36,8 @@
         "body": "Cada lista ganha um link privado. Seus amigos veem as peças e o total, e não podem mudar nada."
       }
     },
-    "footer": "Listed — salve, veja, compartilhe"
+    "footer": "Listed — salve, veja, compartilhe",
+    "firstListName": "Minha lista"
   },
   "auth": {
     "signInTitle": "Bem-vindo de volta.",
@@ -226,5 +227,27 @@
     "body": "A página que você procura não está aqui — ela pode ter mudado de lugar ou o link está incompleto.",
     "home": "Ir para o início",
     "lists": "Minhas listas"
+  },
+  "anon": {
+    "banner": {
+      "body": "Esta lista ainda não está salva em uma conta — se você limpar o navegador ou trocar de aparelho, ela desaparece. Crie uma conta para não perder nada.",
+      "cta": "Criar conta",
+      "dismiss": "Fechar"
+    },
+    "upgrade": {
+      "title": "Guarde suas listas",
+      "subtitle": "Crie uma conta e tudo o que você já salvou continua exatamente onde está.",
+      "submit": "Criar conta",
+      "confirm": "Confira seu e-mail para confirmar o endereço. Suas listas já estão na sua conta."
+    },
+    "switch": {
+      "title": "Você tem listas não salvas",
+      "body": "Suas listas atuais pertencem a uma sessão temporária. Se você entrar em outra conta, elas não estarão lá.",
+      "reassign": "Levar minhas listas para essa conta",
+      "discard": "Entrar sem elas",
+      "back": "Voltar",
+      "moved": "Suas listas foram movidas para esta conta.",
+      "moveFailed": "Não foi possível mover suas listas."
+    }
   }
 }

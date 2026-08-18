@@ -19,6 +19,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { registerServiceWorker } from "@/lib/pwa";
 import { InstallPrompt } from "@/components/install-prompt";
 import { InAppBrowserBanner } from "@/components/in-app-browser-banner";
+import { AnonymousBanner } from "@/components/anonymous-banner";
+import { ensureAnonymousSession } from "@/lib/anon-session";
 
 
 
@@ -169,10 +171,17 @@ function RootComponent() {
     registerServiceWorker();
   }, []);
 
+  // Silently give every first-time visitor an anonymous session so they can
+  // build a list before deciding to create an account.
+  useEffect(() => {
+    void ensureAnonymousSession();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <InAppBrowserBanner />
+        <AnonymousBanner />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <div className="flex min-h-screen flex-col">
           <div className="flex-1">

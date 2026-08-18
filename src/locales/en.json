@@ -36,7 +36,8 @@
         "body": "Every list gets a private link. Friends see the pieces and the total, and can't change a thing."
       }
     },
-    "footer": "Listed — save it, see it, share it"
+    "footer": "Listed — save it, see it, share it",
+    "firstListName": "My list"
   },
   "auth": {
     "signInTitle": "Welcome back.",
@@ -226,5 +227,27 @@
     "body": "The page you're looking for isn't here — it may have moved or the link is incomplete.",
     "home": "Go home",
     "lists": "My lists"
+  },
+  "anon": {
+    "banner": {
+      "body": "This list isn't saved to an account yet — if you clear your browser or switch devices, it's gone. Create an account to keep it safe.",
+      "cta": "Create account",
+      "dismiss": "Dismiss"
+    },
+    "upgrade": {
+      "title": "Keep your lists",
+      "subtitle": "Create an account and everything you've already saved stays exactly where it is.",
+      "submit": "Create account",
+      "confirm": "Check your email to confirm your address. Your lists are already saved to your account."
+    },
+    "switch": {
+      "title": "You have unsaved lists",
+      "body": "Your current list(s) belong to a temporary session. If you sign into a different account, they won't be there.",
+      "reassign": "Move my lists to that account",
+      "discard": "Sign in without them",
+      "back": "Back",
+      "moved": "Your lists moved to this account.",
+      "moveFailed": "Your lists couldn't be moved."
+    }
   }
 }
