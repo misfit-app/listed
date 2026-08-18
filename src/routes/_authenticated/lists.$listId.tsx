@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ArrowLeft, Check, ClipboardList, Share2, Trash } from "lucide-react";
@@ -15,6 +15,7 @@ import { ManualImageField } from "@/components/manual-image-field";
 
 import { useT } from "@/lib/i18n";
 import { getProductMetadata } from "@/lib/product-metadata.functions";
+import { setPendingShare } from "@/lib/anon-session";
 
 
 export const Route = createFileRoute("/_authenticated/lists/$listId")({
@@ -34,6 +35,8 @@ export const Route = createFileRoute("/_authenticated/lists/$listId")({
       },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { share?: boolean } =>
+    search["share"] === "1" || search["share"] === true ? { share: true } : {},
   component: ListDetailPage,
 });
 
@@ -48,6 +51,7 @@ type ManualDraft = {
 
 function ListDetailPage() {
   const { listId } = Route.useParams();
+  const { share: resumeShare } = Route.useSearch();
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -324,6 +328,12 @@ function ListDetailPage() {
   async function handleShare() {
     const token = listQuery.data?.share_token;
     if (!token) return;
+    // Sharing is the point where an account becomes required.
+    if (user.is_anonymous) {
+      setPendingShare(listId);
+      navigate({ to: "/auth", search: { mode: "signup" } });
+      return;
+    }
     const shareUrl = `${window.location.origin}/shared/${token}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
@@ -334,6 +344,16 @@ function ListDetailPage() {
       toast.info(shareUrl);
     }
   }
+
+  const shareResumedRef = useRef(false);
+  useEffect(() => {
+    if (!resumeShare || shareResumedRef.current) return;
+    if (user.is_anonymous || !listQuery.data?.share_token) return;
+    shareResumedRef.current = true;
+    void handleShare();
+    navigate({ to: "/lists/$listId", params: { listId }, search: {}, replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeShare, user.is_anonymous, listQuery.data?.share_token]);
 
   if (listQuery.isLoading) {
     return (
