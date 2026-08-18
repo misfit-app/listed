@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureAnonymousSession } from "@/lib/anon-session";
@@ -29,7 +29,6 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const navigate = useNavigate();
   const t = useT();
-  const howItWorksRef = useRef<HTMLDivElement>(null);
 
   const [starting, setStarting] = useState(false);
 
@@ -58,11 +57,6 @@ function Landing() {
     } finally {
       setStarting(false);
     }
-  }
-
-  function scrollToHowItWorks(event: React.MouseEvent) {
-    event.preventDefault();
-    howItWorksRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   const steps = [
@@ -95,12 +89,12 @@ function Landing() {
               >
                 {t("landing.cta.start")}
               </button>
-              <button
-                onClick={scrollToHowItWorks}
-                className="label-caps w-full border border-border px-7 py-4 text-foreground transition-colors hover:bg-secondary sm:w-auto"
+              <Link
+                to="/auth"
+                className="label-caps w-full text-center text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground sm:w-auto"
               >
-                {t("landing.cta.howItWorks")}
-              </button>
+                {t("landing.cta.haveAccount")}
+              </Link>
             </div>
           </div>
 
@@ -115,7 +109,7 @@ function Landing() {
           </div>
         </section>
 
-        <section ref={howItWorksRef} id="how-it-works" className="border-t border-border">
+        <section id="how-it-works" className="border-t border-border">
           <div className="mx-auto max-w-6xl px-5 py-16">
             <p className="label-caps text-muted-foreground">{t("landing.howItWorks.eyebrow")}</p>
             <div className="mt-8 flex snap-x gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-3 sm:gap-10 sm:overflow-visible sm:pb-0">
