@@ -109,7 +109,7 @@ function Landing() {
           </div>
         </section>
 
-        <section ref={howItWorksRef} id="how-it-works" className="border-t border-border">
+        <section id="how-it-works" className="border-t border-border">
           <div className="mx-auto max-w-6xl px-5 py-16">
             <p className="label-caps text-muted-foreground">{t("landing.howItWorks.eyebrow")}</p>
             <div className="mt-8 flex snap-x gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-3 sm:gap-10 sm:overflow-visible sm:pb-0">
