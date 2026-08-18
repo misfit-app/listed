@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -71,36 +71,8 @@ function Landing() {
     { key: "share", title: t("landing.howItWorks.steps.share.title"), body: t("landing.howItWorks.steps.share.body") },
   ];
 
-  const features = [
-    {
-      key: "paste",
-      title: t("landing.features.paste.title"),
-      body: t("landing.features.paste.body"),
-    },
-    {
-      key: "totals",
-      title: t("landing.features.totals.title"),
-      body: t("landing.features.totals.body"),
-    },
-    {
-      key: "share",
-      title: t("landing.features.share.title"),
-      body: t("landing.features.share.body"),
-    },
-    {
-      key: "budget",
-      title: t("landing.features.budget.title"),
-      body: t("landing.features.budget.body"),
-    },
-    {
-      key: "planning",
-      title: t("landing.features.planning.title"),
-      body: t("landing.features.planning.body"),
-    },
-  ];
-
   return (
-    <div className="min-h-screen">
+    <div>
       <SiteHeader />
 
       <main>
@@ -165,18 +137,6 @@ function Landing() {
           </div>
         </section>
 
-        <section className="border-t border-border">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:grid-cols-3">
-            {features.map((feature) => (
-              <div key={feature.key}>
-                <h2 className="text-2xl">{feature.title}</h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {feature.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
       </main>
 
     </div>
