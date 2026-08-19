@@ -49,7 +49,9 @@ type ManualDraft = {
   image_url: string;
   blocked: boolean;
   stale: boolean;
+  partial: boolean;
 };
+
 
 
 function ListDetailPage() {
@@ -304,14 +306,18 @@ function ListDetailPage() {
         image_url: metadata.image_url ?? "",
         blocked: metadata.blocked,
         stale: metadata.stale,
+        partial: metadata.partial,
       });
       toast.info(
-        metadata.blocked
-          ? t("addItem.manualEntry.blockedNotice", { store: metadata.store_domain ?? "" })
-          : t("addItem.manualEntry.notice"),
+        metadata.partial
+          ? t("addItem.manualEntry.partialNotice")
+          : metadata.blocked
+            ? t("addItem.manualEntry.blockedNotice", { store: metadata.store_domain ?? "" })
+            : t("addItem.manualEntry.notice"),
       );
 
     },
+
     onError: () => toast.error(t("addItem.fetchFailed")),
   });
 
@@ -576,7 +582,11 @@ function ListDetailPage() {
             }}
             className="mt-6 border border-border bg-card p-5"
           >
-            {manual.blocked ? (
+            {manual.partial ? (
+              <p className="mb-4 border-l-2 border-primary pl-3 text-sm text-foreground">
+                {t("addItem.manualEntry.partialNotice")}
+              </p>
+            ) : manual.blocked ? (
               <p className="mb-4 border-l-2 border-primary pl-3 text-sm text-foreground">
                 {t("addItem.manualEntry.blockedNotice", {
                   store: manual.store_domain ?? "",
@@ -587,6 +597,7 @@ function ListDetailPage() {
                 {t("addItem.manualEntry.archiveNotice")}
               </p>
             ) : null}
+
             <p className="label-caps text-muted-foreground">
               {t("addItem.manualEntry.heading")}
             </p>
@@ -647,12 +658,20 @@ function ListDetailPage() {
               </div>
               <div className="sm:col-span-2">
                 <ManualImageField
+                  key={manual.url}
                   value={manual.image_url}
+
                   onChange={(next) => setManual({ ...manual, image_url: next })}
                   userId={user.id}
                   label={t("addItem.manualEntry.imageLabel")}
                   placeholder={t("addItem.manualEntry.imagePlaceholder")}
+                  initialPreviewName={
+                    manual.partial && manual.image_url
+                      ? t("addItem.manualEntry.imageFoundName")
+                      : null
+                  }
                 />
+
               </div>
 
             </div>

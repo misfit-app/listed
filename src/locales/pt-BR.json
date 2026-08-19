@@ -142,7 +142,9 @@
       "uploadRemove": "Remover",
       "uploadTypeError": "Escolha um arquivo de imagem.",
       "uploadSizeError": "A imagem deve ter menos de 5MB.",
-      "uploadFailed": "Falha no envio. Tente novamente."
+      "uploadFailed": "Falha no envio. Tente novamente.",
+      "partialNotice": "Encontramos a foto, mas não conseguimos ler os detalhes — complete o resto.",
+      "imageFoundName": "Foto da página da loja"
     }
   },
   "item": {
