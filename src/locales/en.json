@@ -142,7 +142,9 @@
       "uploadRemove": "Remove",
       "uploadTypeError": "Please choose an image file.",
       "uploadSizeError": "Image must be under 5MB.",
-      "uploadFailed": "Upload failed. Please try again."
+      "uploadFailed": "Upload failed. Please try again.",
+      "partialNotice": "We found the photo, but couldn't read the details — fill in the rest.",
+      "imageFoundName": "Photo from the store page"
     }
   },
   "item": {
