@@ -246,7 +246,39 @@ type ParsedHtml = {
   image_url: string | null;
   price: number | null;
   currency: string | null;
+  site_name: string | null;
 };
+
+// Some pages "succeed" but return boilerplate titles such as
+// "Dress | Vinted" or just the site name. Treat those as no title at all so
+// the person fills in something meaningful instead.
+export function isGenericTitle(
+  title: string | null,
+  siteName: string | null,
+  hostname: string,
+): boolean {
+  if (!title) return true;
+  const host = hostname.replace(/^www\./, "").toLowerCase();
+  const brands = new Set(
+    [siteName, host, host.split(".")[0]]
+      .filter((value): value is string => Boolean(value))
+      .map((value) => value.toLowerCase()),
+  );
+
+  const core = title
+    .split(/[|·•–—]|(?:\s[-:]\s)/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0 && !brands.has(part.toLowerCase()))
+    .join(" ")
+    .trim();
+
+  if (!core) return true;
+  if (brands.has(core.toLowerCase())) return true;
+  if (core.length < 12) return true;
+  const words = core.split(/\s+/).filter((word) => word.length > 1);
+  return words.length < 2;
+}
+
 
 function parseHtml(html: string, baseUrl: string): ParsedHtml {
   const jsonLd = fromJsonLd(html);
