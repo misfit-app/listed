@@ -582,7 +582,11 @@ function ListDetailPage() {
             }}
             className="mt-6 border border-border bg-card p-5"
           >
-            {manual.blocked ? (
+            {manual.partial ? (
+              <p className="mb-4 border-l-2 border-primary pl-3 text-sm text-foreground">
+                {t("addItem.manualEntry.partialNotice")}
+              </p>
+            ) : manual.blocked ? (
               <p className="mb-4 border-l-2 border-primary pl-3 text-sm text-foreground">
                 {t("addItem.manualEntry.blockedNotice", {
                   store: manual.store_domain ?? "",
@@ -593,6 +597,7 @@ function ListDetailPage() {
                 {t("addItem.manualEntry.archiveNotice")}
               </p>
             ) : null}
+
             <p className="label-caps text-muted-foreground">
               {t("addItem.manualEntry.heading")}
             </p>
