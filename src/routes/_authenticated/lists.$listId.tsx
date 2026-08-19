@@ -663,7 +663,13 @@ function ListDetailPage() {
                   userId={user.id}
                   label={t("addItem.manualEntry.imageLabel")}
                   placeholder={t("addItem.manualEntry.imagePlaceholder")}
+                  initialPreviewName={
+                    manual.partial && manual.image_url
+                      ? t("addItem.manualEntry.imageFoundName")
+                      : null
+                  }
                 />
+
               </div>
 
             </div>
