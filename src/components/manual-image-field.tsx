@@ -10,14 +10,24 @@ type Props = {
   userId: string;
   label: string;
   placeholder: string;
+  /** Name shown for an already-present image (e.g. one found by the fetch). */
+  initialPreviewName?: string | null;
 };
 
-export function ManualImageField({ value, onChange, userId, label, placeholder }: Props) {
+export function ManualImageField({
+  value,
+  onChange,
+  userId,
+  label,
+  placeholder,
+  initialPreviewName = null,
+}: Props) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [uploadedName, setUploadedName] = useState<string | null>(null);
+  const [uploadedName, setUploadedName] = useState<string | null>(initialPreviewName);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
 
   const linkClass =
     "label-caps text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground";
