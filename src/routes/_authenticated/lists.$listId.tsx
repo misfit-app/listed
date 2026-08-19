@@ -306,14 +306,18 @@ function ListDetailPage() {
         image_url: metadata.image_url ?? "",
         blocked: metadata.blocked,
         stale: metadata.stale,
+        partial: metadata.partial,
       });
       toast.info(
-        metadata.blocked
-          ? t("addItem.manualEntry.blockedNotice", { store: metadata.store_domain ?? "" })
-          : t("addItem.manualEntry.notice"),
+        metadata.partial
+          ? t("addItem.manualEntry.partialNotice")
+          : metadata.blocked
+            ? t("addItem.manualEntry.blockedNotice", { store: metadata.store_domain ?? "" })
+            : t("addItem.manualEntry.notice"),
       );
 
     },
+
     onError: () => toast.error(t("addItem.fetchFailed")),
   });
 
