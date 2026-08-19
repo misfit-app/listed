@@ -321,8 +321,10 @@ function parseHtml(html: string, baseUrl: string): ParsedHtml {
     image_url: image,
     price,
     currency,
+    site_name: metaContent(html, "og:site_name"),
   };
 }
+
 
 async function fetchHtml(
   url: string,
