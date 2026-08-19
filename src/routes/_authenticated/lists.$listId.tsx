@@ -658,7 +658,9 @@ function ListDetailPage() {
               </div>
               <div className="sm:col-span-2">
                 <ManualImageField
+                  key={manual.url}
                   value={manual.image_url}
+
                   onChange={(next) => setManual({ ...manual, image_url: next })}
                   userId={user.id}
                   label={t("addItem.manualEntry.imageLabel")}
