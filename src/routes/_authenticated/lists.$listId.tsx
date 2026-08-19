@@ -49,7 +49,9 @@ type ManualDraft = {
   image_url: string;
   blocked: boolean;
   stale: boolean;
+  partial: boolean;
 };
+
 
 
 function ListDetailPage() {
