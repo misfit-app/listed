@@ -412,6 +412,30 @@ async function fetchArchivedHtml(
   return html ? { html, snapshotUrl } : null;
 }
 
+// Confirm an image URL actually serves an image before offering it as a
+// pre-filled preview in the manual form.
+async function imageLoads(url: string | null): Promise<boolean> {
+  if (!url || !/^https?:\/\//i.test(url)) return false;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      headers: { ...BROWSER_HEADERS, accept: "image/*,*/*;q=0.8" },
+      signal: controller.signal,
+      redirect: "follow",
+    });
+    if (!response.ok) return false;
+    const type = response.headers.get("content-type") ?? "";
+    void response.body?.cancel();
+    return type === "" || /^image\//i.test(type);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetadata> {
   let target: URL;
   try {
@@ -427,6 +451,7 @@ export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetad
       source: "none",
       blocked: false,
       stale: false,
+      partial: false,
     };
   }
 
@@ -442,6 +467,7 @@ export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetad
     source: "none",
     blocked,
     stale: false,
+    partial: false,
   };
 
   if (target.protocol !== "http:" && target.protocol !== "https:") return failed;
@@ -451,18 +477,54 @@ export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetad
     const html = await fetchHtml(target.toString(), 9000, storeDomain, "direct");
     if (html) {
       const parsed = parseHtml(html, target.toString());
-      const success = Boolean(parsed.price != null && (parsed.title || parsed.image_url));
-      if (success) {
+      const genericTitle = isGenericTitle(parsed.title, parsed.site_name, target.hostname);
+      const usableTitle = genericTitle ? null : parsed.title;
+      if (genericTitle && parsed.title) {
+        console.warn(
+          `[product-metadata] path=direct result=generic_title domain=${storeDomain} title="${parsed.title.slice(0, 80)}"`,
+        );
+      }
+
+      if (parsed.price != null && usableTitle) {
         console.info(`[product-metadata] path=direct result=success domain=${storeDomain}`);
         return {
-          ...parsed,
+          title: usableTitle,
+          image_url: parsed.image_url,
+          price: parsed.price,
+          currency: parsed.currency,
           store_domain: storeDomain,
           success: true,
           source: "direct",
           blocked,
           stale: false,
+          partial: false,
         };
       }
+
+      // Hybrid path: the photo is trustworthy, the details are not.
+      if (await imageLoads(parsed.image_url)) {
+        console.info(
+          `[product-metadata] path=direct result=partial_image_only domain=${storeDomain} missing=${[
+            usableTitle ? null : "title",
+            parsed.price != null ? null : "price",
+          ]
+            .filter(Boolean)
+            .join(",")}`,
+        );
+        return {
+          title: usableTitle,
+          image_url: parsed.image_url,
+          price: parsed.price,
+          currency: parsed.currency,
+          store_domain: storeDomain,
+          success: false,
+          source: "direct",
+          blocked,
+          stale: false,
+          partial: true,
+        };
+      }
+
       console.warn(`[product-metadata] path=direct result=incomplete domain=${storeDomain}`);
     }
   } else {
@@ -472,10 +534,13 @@ export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetad
   const archived = await fetchArchivedHtml(target.toString(), storeDomain);
   if (archived) {
     const parsed = parseHtml(archived.html, archived.snapshotUrl);
-    if (parsed.price != null || parsed.title || parsed.image_url) {
+    const usableTitle = isGenericTitle(parsed.title, parsed.site_name, target.hostname)
+      ? null
+      : parsed.title;
+    if (parsed.price != null || usableTitle || parsed.image_url) {
       console.info(`[product-metadata] path=archive result=success domain=${storeDomain}`);
       return {
-        title: parsed.title ?? titleFromUrlPath(target),
+        title: usableTitle ?? titleFromUrlPath(target),
         image_url: parsed.image_url,
         price: parsed.price,
         currency: parsed.currency,
@@ -485,9 +550,11 @@ export async function fetchProductMetadata(rawUrl: string): Promise<ProductMetad
         source: "archive",
         blocked,
         stale: true,
+        partial: false,
       };
     }
   }
+
 
   console.info(
     `[product-metadata] path=manual result=fallback blocked=${blocked} domain=${storeDomain}`,
