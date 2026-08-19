@@ -58,7 +58,10 @@ export type ProductMetadata = {
   blocked: boolean;
   /** True when values came from an archived snapshot and may be stale. */
   stale: boolean;
+  /** True when a usable image was found but the title and/or price were not. */
+  partial: boolean;
 };
+
 
 
 function decodeEntities(value: string) {
